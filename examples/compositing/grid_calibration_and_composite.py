@@ -81,9 +81,17 @@ def run_grid(frames_dir, out_dir, sample_frames):
 
 
 def run_composite(frames_dir, audio_path, cues_path, out_mp4, logo_path=None):
+    frames_dir = os.path.abspath(frames_dir)
+    audio_path = os.path.abspath(audio_path)
+    cues_path = os.path.abspath(cues_path)
+    out_mp4 = os.path.abspath(out_mp4)
+    logo_path = os.path.abspath(logo_path) if logo_path else None
+
     with open(cues_path, "r", encoding="utf-8") as fh:
         data = json.load(fh)
     total_sec = float(data["TOTAL"])
+    if not math.isfinite(total_sec) or total_sec <= 0:
+        raise ValueError(f"Invalid TOTAL duration in {cues_path}: {total_sec}")
     vo_cues = data["voCues"]
     total_frames = int(round(total_sec * FPS))
 

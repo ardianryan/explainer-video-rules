@@ -1,3 +1,5 @@
+![Explainer Video Rules](./assets/banner.svg)
+
 # Explainer Video Rules (`explainer-video-rules`)
 
 **English** | [Bahasa Indonesia](./README.id.md)
@@ -98,6 +100,14 @@ git push -u origin main
 ```
 
 ---
+
+## Security Notes
+
+All runnable templates avoid shell injection and dynamic code execution:
+- `subprocess.run([...], check=True)` / `execFileSync` / `spawnSync` (`shell=False`) everywhere.
+- Colab notebook passes parameters to Blender via a static JSON config (`/content/render_config.json`) instead of f-string code generation.
+- `mix_audio_template.mjs` validates cue IDs and numeric timestamps before constructing FFmpeg arguments.
+- `assets/banner.svg` uses pure CSS `@keyframes` (no `<script>`, no `foreignObject`, no external requests).
 
 ## License
 

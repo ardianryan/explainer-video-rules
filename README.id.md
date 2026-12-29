@@ -1,3 +1,5 @@
+![Explainer Video Rules](./assets/banner.svg)
+
 # Explainer Video Rules (`explainer-video-rules`)
 
 [English](./README.md) | **Bahasa Indonesia**
@@ -98,6 +100,14 @@ git push -u origin main
 ```
 
 ---
+
+## Keamanan (Anti-RCE & Injection)
+
+Seluruh template skrip dirancang aman tanpa eksekusi shell dinamis maupun injeksi kode:
+- Seluruh pemanggilan proses memakai `subprocess.run([...], check=True)` / `execFileSync` / `spawnSync` (`shell=False`).
+- Notebook Colab mengirim parameter ke Blender melalui file JSON statis (`/content/render_config.json`), bukan interpolasi *f-string* ke dalam skrip Python.
+- `mix_audio_template.mjs` memvalidasi ID *cue* (`/^[a-zA-Z0-9_-]+$/`) dan nilai angka waktu sebelum menyusun argumen FFmpeg.
+- `assets/banner.svg` murni memakai CSS `@keyframes` (tanpa `<script>`, tanpa `foreignObject`, tanpa URL eksternal).
 
 ## Lisensi
 

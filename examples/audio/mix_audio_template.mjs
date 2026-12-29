@@ -12,6 +12,9 @@ const VO_DIR = "./assets/vo";
 const BGM_FILE = "./assets/audio/bgm.wav";
 const OUT_DIR = "./exports";
 const TOTAL = 30.0;
+if (!Number.isFinite(TOTAL) || TOTAL <= 0) {
+  throw new Error("TOTAL must be a positive finite number.");
+}
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -25,10 +28,17 @@ function probeDur(filePath) {
 }
 
 // Clean subtitle text (no TTS phonetic hints or // slashes)
+const ID_RE = /^[a-zA-Z0-9_-]+$/;
 const lines = [
   { id: "v01", speaker: "Narrator", start: 0.5, text: "Welcome to our explainer video!" },
   { id: "v02", speaker: "Guest",    start: 4.5, text: "Let's break it down step by step." },
 ].map((l) => {
+  if (!ID_RE.test(l.id)) {
+    throw new Error(`Invalid cue id: ${l.id}`);
+  }
+  if (!Number.isFinite(l.start) || l.start < 0) {
+    throw new Error(`Invalid start time for ${l.id}: ${l.start}`);
+  }
   const file = path.join(VO_DIR, `${l.id}.mp3`);
   return { ...l, file, duration: Number(probeDur(file).toFixed(3)) };
 });
