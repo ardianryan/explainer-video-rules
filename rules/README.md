@@ -1,0 +1,10 @@
+# Modular Rules Index (`rules/`)
+
+Load **only** the rule file(s) needed for your active task to keep AI context focused and accurate.
+
+| File | Scope | When to Load |
+| --- | --- | --- |
+| [`01-core-code-to-video.md`](./01-core-code-to-video.md) | 2D Explainer, Stickman, Remotion, HyperFrames, Motion Canvas, QC | Every video project (baseline doctrine). |
+| [`02-blender-cycles-3d-stylized.md`](./02-blender-cycles-3d-stylized.md) | PBR, Textures, Normal Maps, Golden Hour HDRI, Cycles Outline, `CUT TO:` Cameras, Expressive Dance Rigs | Any 3D stylized / chibi / Blender Cycles task. |
+| [`03-cloud-render-and-compositing.md`](./03-cloud-render-and-compositing.md) | Google Colab Pro GPU Render + Decoupled Local Compositing (`100px` Grid) | Offloading Blender Cycles renders to Colab or revising overlays/audio. |
+| [`04-voiceover-elevenlabs-audio.md`](./04-voiceover-elevenlabs-audio.md) | ElevenLabs `eleven_v4`, Natural Indonesian Pauses, Phonetics, `-14 LUFS` Mix | Generating or revising voiceover, dialogue, SFX, and BGM mixes. |

@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Heavy Media, Renders & Binary Assets
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.fbx
+*.hdr
+*.exr
+*.zip
+*.tar.xz
+exports/
+frames/
+overlay_frames*/
+colab_frames/
+grid_checks/
+qc_*/
+projects/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+.cache/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example

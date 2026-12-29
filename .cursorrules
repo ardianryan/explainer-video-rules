@@ -1,0 +1,33 @@
+# Cursor Rules — explainer-video-rules
+# Always follow AGENTS.md and load only relevant modules from rules/ and SKILLS_AND_LINKS.md.
+
+## Core Doctrine (Always On)
+- Load skills/rules on-demand only; never pollute global skill folders or install deps in the repo root.
+- Prefer deterministic code-first pipelines (seekToTime(t), useCurrentFrame(), Blender Python, FFmpeg).
+- Continuous motion: avoid dead static shots; use subtle drift, parallax, or punch-in zoom.
+- Forward Kinematics (FK) integrity for 2D/3D characters so limbs never detach.
+- Zero white flashes between scenes; match cuts cleanly.
+- Safe-zone captions (9:16, 16:9, 1:1) and broadcast audio normalized to -14 LUFS with BGM sidechain ducking.
+- Follow EYD V for formal Indonesian copy/subtitles.
+
+## 3D Stylized / Blender Cycles (When Working in 3D)
+- Use PBR materials: procedural/photo textures, normal/bump map, roughness map (incl. wet puddles/planar reflections), AO, weathering, warm SSS skin, and shared-mesh instancing.
+- Fix Cycles Solidify outlines with LightPath.Is Camera Ray * (1 - Geometry.Backfacing) -> MixShader(Transparent BSDF, Emission) and transparent_max_bounces >= 12.
+- Use genuine daylight/Golden Hour HDRIs (e.g., qwantani_sunset_puresky_2k.hdr); avoid starry night HDRIs like kloppenheim_02_puresky.
+- Set front-three-quarter Key Sun (elev_deg 20-24), mist/fog, and AgX (Punchy / Medium High Contrast).
+- Blender 5.x: use MULTIPLE_SCATTERING (not NISHITA) on ShaderNodeTexSky; never leave an empty compositing_node_group.
+- Use physically separate CUT TO: cameras bound to timeline_markers with TRACK_TO constraints (no Euler wrap-around spin).
+- Verify local joint axes (Blender Z-up facing -Y: rx < 0 swings arms forward in front of chest).
+- Expressive dance rigs: separate hip sway, torso counter-rotation, knee bounce + squash-and-stretch, elbow bend, head bob/tilt, secondary motion; sync to song BPM with Bezier easing and phase offsets.
+- Run examples/blender/camera_raycast_audit.py (< 2.0m check) before cloud renders.
+
+## Cloud Render & Compositing
+- Render clean text-free 3D frames on Colab Pro (OPTIX/CUDA, 16 samples, adaptive_threshold=0.05, max_bounces=4, OIDN, Drive auto-resume, runtime.unassign()).
+- Delete/rename stale frames/ before re-rendering a new version.
+- Composite subtitles, floating scores, fade-in (0.6s), logo outro, and fade-out (1.2s) locally with Pillow + FFmpeg using 100px coordinate-grid calibration per shot.
+
+## Voiceover & Audio (ElevenLabs eleven_v4)
+- Use eleven_v4 with inline tags ([excited], [cheerful], [panicking], [smug], [dramatic], [surprised]).
+- Use blank-line breaks (\n\n) for natural pauses (//); never use ellipsis (...).
+- Keep phonetic spelling (e.g., ra-pènak) only in TTS prompts; keep clean spelling (Rapenak) in subtitles.
+- When revising VO over rendered 3D frames, lock beat boundaries, export vo_cues.json, and apply gentle FFmpeg atempo (1.05-1.10) if needed.
