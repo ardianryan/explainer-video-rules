@@ -32,6 +32,10 @@
   - Rotasi **`rx < 0`** mengayunkan lengan **ke depan dada (`-Y`)**.
   - Rotasi `rx > 0` mengayunkan lengan **ke belakang punggung (`+Y`)** (kesalahan umum!).
 - **Animasi Joget Luwes & Tidak Kaku (*Expressive Motion*):**
-  - Hindari *rig* kaku yang hanya memutar `root` dan bahu.
-  - Wajib pisahkan hirarki sendi: *hip/pelvis sway*, *torso counter-rotation*, tekukan lutut (*knee bounce* + *squash-and-stretch*), tekukan siku, *head bob/tilt*, serta *secondary motion* pada rambut/dasi/rok.
-  - Sinkronkan tempo gerakan ke **BPM asli lagu**, gunakan kurva *easing* **Bezier** (bukan linear), dan terapkan *phase offset* antar-sendi (pinggul → bahu → lengan → kepala).
+  - Hindari *rig* kaku yang hanya memutar `root` dan bahu (temuan *post-mortem* `v1` vs `v2`: lengan 1-segmen + *sampling* sinus linear terasa robotik).
+  - Wajib pisahkan hirarki sendi: `pelvis → torso → head`, `upper_arm → forearm`, dan `thigh → shin` (termasuk *hip/pelvis sway*, *torso counter-rotation*, tekukan lutut/*knee bounce* + *squash-and-stretch*, tekukan siku, *head bob/tilt*, serta *secondary motion* pada rambut/dasi/rok).
+  - Sinkronkan tempo gerakan ke **BPM asli lagu**, gunakan kurva *easing* **Bezier** (`apply_bezier_easing()` di `examples/blender/pbr_and_outline_helpers.py`), terapkan *phase offset* antar-sendi (pinggul → bahu → lengan → kepala), dan tambahkan *continuous breath/idle* di antara dialog.
+
+## 5. Detail UI HP Flagship & Parodi Aplikasi
+- Ketika cerita menampilkan layar HP, desain perangkat dan antarmuka secara autentik setara *flagship* (*bezel* tipis, *punch-hole*, *status bar* sinyal/baterai/jam, *gesture bar*, serta logo parodi vektor SVG tajam — jangan pakai *mockup* kasar atau emoji).
+- Untuk keterbacaan tajam, render *insert* UI secara deterministik pada `60 fps` (HTML/CSS/SVG + Playwright `seekToTime(t)`), lalu sambungkan dengan *zoom-in* eksponensial (`logScale`) ke video tujuan.

@@ -161,3 +161,25 @@ def create_cut_camera(scene, name, f_start, f_end, pos_a, pos_b, tgt_a, tgt_b, l
     if f_start == 1:
         scene.camera = cam
     return cam
+
+
+def apply_bezier_easing(obj):
+    """Sets all animation keyframes on an object (Blender 4.x & 5.x layered actions) to smooth BEZIER."""
+    ad = getattr(obj, "animation_data", None)
+    if not ad or not ad.action:
+        return
+    act = ad.action
+    fcurves = []
+    if hasattr(act, "fcurves"):
+        fcurves.extend(act.fcurves)
+    if hasattr(act, "layers"):
+        for layer in act.layers:
+            for strip in getattr(layer, "strips", []):
+                for cb in getattr(strip, "channelbags", []):
+                    fcurves.extend(getattr(cb, "fcurves", []))
+    for fc in fcurves:
+        for kp in fc.keyframe_points:
+            kp.interpolation = "BEZIER"
+            kp.handle_left_type = "AUTO_CLAMPED"
+            kp.handle_right_type = "AUTO_CLAMPED"
+
