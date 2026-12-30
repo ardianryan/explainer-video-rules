@@ -10,6 +10,49 @@ Kumpulan **aturan AI agent, katalog skill dengan *hotlink* langsung ke repositor
 
 ---
 
+## Mulai Cepat — Gunakan Repo Ini sebagai Core Produksi (Step-by-Step)
+
+Jadikan repositori ini sebagai **core studio produksi video** Anda. Setiap episode baru disimpan di folder terpisah di dalam `projects/` (sudah masuk `.gitignore`), sehingga render berat tidak pernah tercampur atau bentrok saat Anda menarik pembaruan *rules*.
+
+### Langkah 1 — Clone Repo Core
+```bash
+git clone https://github.com/ardianryan/explainer-video-rules.git my-video-studio
+cd my-video-studio
+```
+
+### Langkah 2 — Cek Prasyarat Lokal
+- **Wajib (semua video):** `ffmpeg`, `python3` (+ `Pillow` untuk *compositing*), dan `node` (Node.js 18+).
+- **Untuk animasi 3D *stylized*:** [Blender](https://www.blender.org/) 5.x (merakit scene & cek cepat EEVEE di lokal) + [Google Colab](https://colab.research.google.com/) Pro (render Cycles GPU cepat di cloud).
+- **Opsional:** ElevenLabs (`eleven_v4`) atau Kokoro TTS untuk *voiceover*, serta Playwright untuk *insert* UI `60 fps` tajam.
+
+### Langkah 3 — Buka Folder di AI Coding Agent
+Buka folder `my-video-studio/` di **Antigravity, Cursor, Claude Code, atau Codex**. AI agent akan otomatis membaca `AGENTS.md`, `CLAUDE.md`, atau `.cursorrules` lalu hanya memuat modul `rules/*.md` yang relevan sesuai kebutuhan.
+
+### Langkah 4 — Buat Episode Baru Terpisah di `projects/<nama-episode>/`
+Mulai produksi dengan prompt siap salin seperti ini:
+```text
+Baca AGENTS.md dan modul rules/*.md yang relevan.
+Buat episode baru yang terpisah di dalam projects/ep1-topik-ku/ (jangan ubah file core).
+Spesifikasi: rasio 9:16, durasi 45 detik, narasi Bahasa Indonesia (eleven_v4, gaya santai),
+scene 3D stylized Golden Hour dengan properti multi-bagian, rig karakter ekspresif,
+dan compositing lokal terpisah (audio -14 LUFS + subtitle di safe zone).
+Mulai dari naskah, beat breakdown, dan rencana preview lokal dulu.
+```
+
+### Langkah 5 — Preview & Audit Pra-Render di Lokal
+Sebelum menghabiskan kuota GPU cloud:
+1. Render *still* verifikasi cepat dengan **EEVEE** (`540×960`).
+2. Untuk adegan duduk/furnitur, jalankan **audit kontak sudut samping 3/4** (pastikan pinggul menempel rata di dudukan, lutut melewati tepi depan sofa, dan sandal menapak lantai).
+3. Jalankan [`examples/blender/camera_raycast_audit.py`](./examples/blender/camera_raycast_audit.py) untuk memastikan **nol** kamera terhalang dinding/mesh (`< 2,0 m`).
+
+### Langkah 6 — Render GPU di Colab & Compositing Lokal (~1 Menit)
+1. Upload **`blender_cycles_render_template.ipynb`** ke **Google Colab** (*File → Upload notebook*).
+2. Upload file **`.blend`** yang sudah di-*pack* ke **Google Drive** (`MyDrive/<proyek>/`) — *jangan upload `.blend` ke dialog notebook Colab, dan abaikan file bayangan `._*` bawaan macOS di harddisk exFAT*.
+3. Jalankan seluruh sel di GPU (`L4`/`A100`/`G4`/`T4`). Fitur *auto-resume* melindungi progres Anda, dan `runtime.unassign()` otomatis memutus runtime setelah selesai.
+4. Unduh folder `frames/` ke `projects/<nama-episode>/exports/colab_frames/`, kalibrasi posisi teks/skor memakai `--mode grid`, lalu jalankan `--mode composite` lewat [`examples/compositing/grid_calibration_and_composite.py`](./examples/compositing/grid_calibration_and_composite.py) (~1 menit di lokal untuk subtitle, *insert* UI/recap `60 fps`, dan audio `-14 LUFS` tanpa perlu render ulang 3D).
+
+---
+
 ## Struktur Repositori
 
 ```text
@@ -87,16 +130,13 @@ Daftar lengkap tersedia di **[`SKILLS_AND_LINKS.md`](./SKILLS_AND_LINKS.md)**
 
 ---
 
-## Cara Push ke GitHub
+## Memperbarui Core Rules
+
+Karena folder `projects/` dan seluruh hasil render berat sudah diabaikan oleh `.gitignore`, Anda bisa memperbarui aturan dan template kapan saja tanpa mengganggu episode yang sedang dikerjakan:
 
 ```bash
-cd explainer-video-rules
-git init
-git add .
-git commit -m "feat: initial explainer-video-rules & templates"
-git branch -M main
-git remote add origin https://github.com/ardianryan/explainer-video-rules.git
-git push -u origin main
+cd my-video-studio
+git pull origin main
 ```
 
 ---
