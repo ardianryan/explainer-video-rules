@@ -26,6 +26,11 @@
 - **Bersihkan Aset Liar:** Hapus mesh yang saling menabrak atau kabel liar (misalnya `power_line` / `telecom_cable` pada aset tiang listrik yang melintas di depan kamera).
 - **Audit *Raycast Sweep* Wajib:** Sebelum render cloud, jalankan [`../examples/blender/camera_raycast_audit.py`](../examples/blender/camera_raycast_audit.py) untuk memastikan **nol kamera** yang terhalang mesh pada jarak `< 2,0 m` (di EEVEE dapat tampak normal karena *backface culling*, tetapi di Cycles akan merender hitam penuh).
 - **Verifikasi Lokal EEVEE:** Selalu render *still* verifikasi cepat dengan EEVEE (`540×960`) sebelum masuk render panjang.
+- **Interior Tertutup (*Zero Sky Leak*):** Untuk adegan dalam ruangan, wajib buat plafon (`Room_Ceiling`), *crown trim*, lampu *AREA* fill hangat di dalam ruangan, dan bukaan jendela agar HDRI langit tidak bocor dari atas dinding.
+- **Audit Kontak Sudut Samping (*Side-Angle Contact Check*):** Untuk adegan duduk atau berinteraksi dengan furnitur, wajib render 1 *still* EEVEE diagnostik dari sudut samping 3/4 (hapus sementara `scene.timeline_markers` di memori tanpa menyimpan file) untuk memastikan:
+  - Pinggul/celana karakter menempel rata di atas dudukan kursi/sofa (tanpa melayang).
+  - Jarak lutut melewati tepi depan dudukan (`Y_knee + half_shin_depth <= Y_sofa_front`) sehingga betis/kaki tidak menembus bantal sofa.
+  - Telapak kaki/sandal menapak rata di karpet/lantai, dan gerak *groove/breathing* panggul saat duduk dibatasi kecil (`±0,8 cm`).
 
 ## 4. Rig Karakter, Arah Sendi & Animasi Joget Luwes
 - **Verifikasi Arah Rotasi Sendi Lokal:** Pada sistem Z-up Blender dengan karakter menghadap `-Y` (lengan menggantung ke `-Z`):
@@ -35,7 +40,11 @@
   - Hindari *rig* kaku yang hanya memutar `root` dan bahu (temuan *post-mortem* `v1` vs `v2`: lengan 1-segmen + *sampling* sinus linear terasa robotik).
   - Wajib pisahkan hirarki sendi: `pelvis → torso → head`, `upper_arm → forearm`, dan `thigh → shin` (termasuk *hip/pelvis sway*, *torso counter-rotation*, tekukan lutut/*knee bounce* + *squash-and-stretch*, tekukan siku, *head bob/tilt*, serta *secondary motion* pada rambut/dasi/rok).
   - Sinkronkan tempo gerakan ke **BPM asli lagu**, gunakan kurva *easing* **Bezier** (`apply_bezier_easing()` di `examples/blender/pbr_and_outline_helpers.py`), terapkan *phase offset* antar-sendi (pinggul → bahu → lengan → kepala), dan tambahkan *continuous breath/idle* di antara dialog.
+- **Lip-Sync 3D Berbasis Audio & Ekspresi Wajah:**
+  - Ekstrak amplop RMS asli dari MP3 VO lewat FFmpeg (`8 kHz mono f32le`) tiap 2 frame untuk menggerakkan `scale.z` / `scale.x` mulut 3D agar sinkron dengan ucapan.
+  - Tambahkan kedipan mata alami (*blink*) tiap `~96–108` frame.
+  - Batasi lebar alis (`<= 0.115`) dan rotasi miring (`±12°` maks.) agar alis tidak pernah bertabrakan/menyilang saat berpindah emosi (mis. kesal → hangat).
 
 ## 5. Detail UI HP Flagship & Parodi Aplikasi
 - Ketika cerita menampilkan layar HP, desain perangkat dan antarmuka secara autentik setara *flagship* (*bezel* tipis, *punch-hole*, *status bar* sinyal/baterai/jam, *gesture bar*, serta logo parodi vektor SVG tajam — jangan pakai *mockup* kasar atau emoji).
-- Untuk keterbacaan tajam, render *insert* UI secara deterministik pada `60 fps` (HTML/CSS/SVG + Playwright `seekToTime(t)`), lalu sambungkan dengan *zoom-in* eksponensial (`logScale`) ke video tujuan.
+- Untuk keterbacaan tajam, render *insert* UI secara deterministik pada `60 fps` (HTML/CSS/SVG + Playwright `seekToTime(t)`), lalu sambungkan dari *shot* 3D *push-in* ke insert UI dan video tujuan menggunakan *xfade* halus (`0.22s`) serta *zoom-in* eksponensial (`logScale`).

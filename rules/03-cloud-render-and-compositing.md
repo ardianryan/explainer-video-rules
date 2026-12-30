@@ -18,6 +18,12 @@ Gunakan template notebook [`../examples/colab/blender_cycles_render_template.ipy
 | **G4** | Tercepat bila slot tersedia. |
 | **T4** | Paling irit kuota per jam, tetapi ~1,5–2× lebih lambat dari L4. |
 
+### 1.1 Troubleshooting & Tips Colab Pro + macOS exFAT
+- **2 Tempat Upload Terpisah:** File `.ipynb` di-upload lewat *Colab → File → Upload notebook*; file `.blend` di-upload ke *Google Drive* (`MyDrive/<project>/`). Salah meng-upload `.blend` (terkompresi Zstandard) ke dialog Colab memicu `SyntaxError: Unexpected token '(' ... is not valid JSON`.
+- **Jebakan File Bayangan macOS (`._*`) di Drive exFAT:** Harddisk eksternal exFAT menghasilkan file metadata tersembunyi `._*.ipynb` / `._*.blend` (`4 KB`). Jangan pilih file berawalan `._` saat upload, dan hapus `._*` ketika mengekstrak arsip `frames/` di lokal.
+- **Re-Render Tanpa Kehilangan GPU Cepat (G4/A100):** Bila lupa mengganti `.blend` sebelum render berjalan, klik **Stop (⏹) pada sel render saja** (*jangan Disconnect runtime!*), hapus PNG lama lewat terminal Colab (`rm -f .../frames/*.png`), pastikan tidak ada file duplikat `file (1).blend`, lalu klik **Run (▶)** hanya pada sel render — GPU dan instalasi Blender tetap aktif.
+- **Auto-Resume Lintas Pergantian GPU (G4 → L4 → T4):** Karena sama-sama NVIDIA GPU (`OPTIX`/`CUDA`) + `OPENIMAGEDENOISE`, warna dan *noise* konsisten antar-GPU. Cukup jalankan ulang notebook agar *auto-resume* melewati frame `> 10 KB` yang sudah selesai.
+
 ## 2. Pisahkan Frame 3D Mentah dari Teks & Overlay
 - **Jangan membakar teks/subtitle/skor langsung ke Blender.** Render frame 3D mentah yang bersih tanpa teks.
 - Tempelkan elemen berikut pada tahap *compositing* terpisah (**Pillow + FFmpeg**):
@@ -25,6 +31,7 @@ Gunakan template notebook [`../examples/colab/blender_cycles_render_template.ipy
   - Subtitle dialog + nama pembicara di *safe zone*
   - Logo penutup (*outro*), *fade-in* (`0.6s`), dan *fade-out* (`1.2s`)
   - Track audio master (`-14 LUFS`)
+  - *Insert* video tambahan/recap (mis. video `60 fps` yang disambung setelah *zoom-in* UI) — seluruh revisi video sisipan, teks, maupun audio cukup dikerjakan lokal (~1 menit) tanpa render ulang 3D di Colab.
 
 ## 3. Kalibrasi *Overlay* Per Shot Berbasis Grid `100px`
 Koordinat skor di atas kepala **tidak boleh ditebak secara global**. Wajib kalibrasi per kamera:

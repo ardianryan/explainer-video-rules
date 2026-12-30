@@ -19,15 +19,18 @@
 - Use physically separate CUT TO: cameras bound to timeline_markers with TRACK_TO constraints (no Euler wrap-around spin).
 - Verify local joint axes (Blender Z-up facing -Y: rx < 0 swings arms forward in front of chest).
 - Expressive dance rigs: separate hip sway, torso counter-rotation, knee bounce + squash-and-stretch, elbow bend, head bob/tilt, secondary motion; sync to song BPM with Bezier easing and phase offsets.
-- Run examples/blender/camera_raycast_audit.py (< 2.0m check) before cloud renders.
+- Run examples/blender/camera_raycast_audit.py (< 2.0m check) before cloud renders; close interior ceilings/trim + run a side-3/4 EEVEE furniture contact audit (clear timeline_markers in memory) so seated knees/slippers never clip cushions or float.
+- Drive 3D lip-sync from real VO MP3 RMS envelopes every 2 frames; add natural blinks (~96-108f) and narrow brows (<= 0.115, +/-12 deg) so brows never cross.
 
 ## Cloud Render & Compositing
 - Render clean text-free 3D frames on Colab Pro (OPTIX/CUDA, 16 samples, adaptive_threshold=0.05, max_bounces=4, OIDN, Drive auto-resume, runtime.unassign()).
-- Delete/rename stale frames/ before re-rendering a new version.
-- Composite subtitles, floating scores, fade-in (0.6s), logo outro, and fade-out (1.2s) locally with Pillow + FFmpeg using 100px coordinate-grid calibration per shot.
+- Keep .ipynb uploads (Colab) and .blend uploads (Google Drive) separate; skip macOS exFAT ._* shadow files; to swap .blend without losing a fast GPU, stop only the render cell, rm old PNGs, and re-run that cell.
+- Delete/rename stale frames/ before re-rendering a new version; auto-resume safely across GPU switches (G4/L4/T4).
+- Composite subtitles, floating scores, fade-in (0.6s), logo outro, fade-out (1.2s), and 60fps UI/video inserts (0.22s xfade) locally with Pillow + FFmpeg using 100px coordinate-grid calibration per shot.
 
 ## Voiceover & Audio (ElevenLabs eleven_v4)
 - Use eleven_v4 with inline tags ([excited], [cheerful], [panicking], [smug], [dramatic], [surprised]).
 - Use blank-line breaks (\n\n) for natural pauses (//); never use ellipsis (...).
-- Keep phonetic spelling (e.g., ra-pènak) only in TTS prompts; keep clean spelling (Rapenak) in subtitles.
+- Keep phonetic spelling (e.g., ra-pènak, Ge-dèg, Sman-sa-ge) only in TTS prompts; keep clean spelling in subtitles.
+- Use tinny bandpass (highpass=420, lowpass=3200) + camera-synced pan/volume for diegetic phone speakers and subtle foley beneath dialogue.
 - When revising VO over rendered 3D frames, lock beat boundaries, export vo_cues.json, and apply gentle FFmpeg atempo (1.05-1.10) if needed.

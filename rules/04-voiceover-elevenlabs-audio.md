@@ -18,7 +18,7 @@
   nilaimu bakal jeblok!
   ```
 - **Hindari tanda elipsis (`...`)** karena berisiko dibaca sebagai suara/gumaman aneh oleh TTS.
-- **Fonetik Khusus Hanya di Prompt TTS:** Bila ada kata daerah atau serapan yang sering salah lafal (misalnya `è` taling terbuka), tulis ejaan fonetik hanya pada prompt TTS (`ra-pènak`), sedangkan teks *subtitle* tetap memakai ejaan bersih (`Rapenak`).
+- **Fonetik Khusus Hanya di Prompt TTS:** Bila ada kata daerah atau serapan yang sering salah lafal (misalnya vokal `e` pepet vs `è` taling terbuka seperti *ra-pènak*, **`Ge-dèg`** untuk *Gedeg*, atau **`Sman-sa-ge`** untuk *Smansage*), tulis ejaan fonetik hanya pada prompt TTS, sedangkan teks *subtitle* tetap memakai ejaan bersih (`Rapenak`, `Gedeg`, `Smansage`).
 - Jika jeda masih kurang presisi, rapikan dengan memotong/menyisipkan *silence* lewat FFmpeg alih-alih menghabiskan kredit untuk mengulang berkali-kali.
 
 ## 3. Revisi VO pada Video 3D yang Sudah Selesai di-Render
@@ -31,3 +31,4 @@ Gunakan template [`../examples/audio/mix_audio_template.mjs`](../examples/audio/
 - **Vocal Clarity Bus:** `highpass=f=95`, EQ boost ringan `3.2 kHz`, kompresor `ratio=3.2`.
 - **Auto-Ducking Musik:** Gunakan `sidechaincompress` yang dipicu oleh bus VO agar musik otomatis mengecil saat dialog berbunyi.
 - **Normalisasi Akhir:** `loudnorm=I=-14:TP=-1.5:LRA=11` pada `48 kHz` stereo (`pcm_s16le` untuk master WAV, AAC `192k` untuk MP4).
+- **Audio Diegetik / Spasial HP & Foley Halus:** Untuk suara yang keluar dari speaker HP di dalam adegan 3D, terapkan *bandpass* cempreng (`highpass=f=420, lowpass=f=3200`) dengan otomasi volume & *stereo pan* mengikuti posisi HP/kamera; lapisi *foley* tipis (mis. suara sapu *sek-sek-sek*) di bawah dialog agar ruangan terasa hidup.
