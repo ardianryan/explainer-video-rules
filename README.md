@@ -20,22 +20,25 @@ git clone https://github.com/ardianryan/explainer-video-rules.git my-video-studi
 cd my-video-studio
 ```
 
-### Step 2 — Check Local Prerequisites
-- **Core (all videos):** `ffmpeg`, `python3` (+ `Pillow` for compositing), and `node` (Node.js 18+).
-- **For 3D stylized videos:** [Blender](https://www.blender.org/) 5.x (for local scene building & quick EEVEE checks) + [Google Colab](https://colab.research.google.com/) Pro (for fast Cycles GPU rendering).
+### Step 2 — Check Local Prerequisites (`doctor.py`)
+```bash
+python3 scripts/doctor.py
+```
+- **Core (all videos):** `ffmpeg`, `ffprobe`, `python3` (+ `Pillow` for compositing), and `node` (Node.js 18+).
+- **For 3D stylized videos:** [Blender](https://www.blender.org/) 5.x (local scene building & quick EEVEE checks) + [Google Colab](https://colab.research.google.com/) Pro (fast Cycles GPU rendering).
 - **Optional:** ElevenLabs (`eleven_v4`) or Kokoro TTS for voiceover, and Playwright for crisp `60 fps` UI inserts.
 
 ### Step 3 — Open the Folder in Your AI Coding Agent
 Open `my-video-studio/` in **Antigravity, Cursor, Claude Code, or Codex**. Your agent automatically reads `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` and loads only the relevant `rules/*.md` module on demand.
 
-### Step 4 — Create an Isolated Episode in `projects/<episode-name>/`
-Start your first video with a prompt like this:
+### Step 4 — Scaffold an Isolated Episode (`new_episode.py`)
+```bash
+python3 scripts/new_episode.py ep1-my-topic --type 3d   # or --type 2d
+```
+This creates a ready-to-use folder inside `projects/ep1-my-topic/` with `BRIEF.md` and copied starter templates (Colab notebook, local compositor, audio mixer). Then prompt your agent:
 ```text
-Read AGENTS.md and the relevant rules/*.md modules.
-Create a new isolated episode inside projects/ep1-my-topic/ (do not modify core files).
-Specs: 9:16, 45 seconds, Indonesian voiceover (eleven_v4 / casual tone),
-3D stylized Golden Hour scene with multi-part props, articulated character rigs,
-and decoupled local compositing (-14 LUFS audio + safe-zone subtitles).
+Read AGENTS.md, projects/ep1-my-topic/BRIEF.md, and the relevant rules/*.md modules.
+Keep all edits inside projects/ep1-my-topic/ (do not modify core files).
 Start with the script, beat breakdown, and local preview plan first.
 ```
 
@@ -70,6 +73,9 @@ explainer-video-rules/
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, Golden Hour HDRI, Solidify outline, CUT TO cameras, dance rig
 │   ├── 03-cloud-render-and-compositing.md # Colab Pro Cycles GPU + 100px-grid local compositing
 │   └── 04-voiceover-elevenlabs-audio.md # ElevenLabs eleven_v4 natural pauses, phonetics & -14 LUFS mix
+├── scripts/                           # Core CLI utilities
+│   ├── doctor.py                      # Environment check (ffmpeg, ffprobe, node, Pillow, Blender)
+│   └── new_episode.py                 # Scaffolds isolated projects/<slug>/ episode workspace
 └── examples/                          # Runnable starter templates
     ├── README.md                      # Usage guide for every example
     ├── colab/
@@ -81,6 +87,29 @@ explainer-video-rules/
     │   └── grid_calibration_and_composite.py # 100px calibration grid + Pillow/FFmpeg local compositor
     └── audio/
         └── mix_audio_template.mjs     # Node.js + FFmpeg broadcast mixer (-14 LUFS + sidechain ducking)
+```
+
+### Isolated Episode Anatomy (`projects/<slug>/`)
+```text
+projects/ep1-my-topic/                 # Ignored by Git so core updates stay clean
+├── BRIEF.md                           # Specs, voice profiles, beat breakdown & QC checklist
+├── assets/                            # vo/ (.mp3), audio/ (BGM/SFX), images/
+├── blender/                           # (3D) scene builder, packed .blend, render_colab.ipynb
+├── ui-phone/                          # (3D) optional 60fps flagship UI inserts (HTML/SVG/Playwright)
+├── scripts/                           # mix_audio.mjs & composite_local.py
+└── exports/                           # eevee_checks/, colab_frames/, qc/, final MP4
+```
+
+### End-to-End Production Flow
+
+```mermaid
+flowchart LR
+  A["1. Clone Core + doctor.py"] --> B["2. new_episode.py + BRIEF.md"]
+  B --> C["3. Script + VO (eleven_v4)"]
+  C --> D["4. EEVEE Stills + Side/Raycast Audits"]
+  D --> E["5. Colab GPU Raw 3D Frames"]
+  E --> F["6. Local Composite (100px grid + -14 LUFS)"]
+  F --> G["7. ffprobe + 6-Frame QC"]
 ```
 
 ---
@@ -122,11 +151,52 @@ Full categorized catalog: **[`SKILLS_AND_LINKS.md`](./SKILLS_AND_LINKS.md)**
 
 ---
 
-## Quick-Start Prompt Example
+## Prompt Playbook (4 Common Scenarios)
 
-> "Read `AGENTS.md` and `rules/01-core-code-to-video.md`. Build a 30-second 9:16 explainer video about how DNS works using Motion Canvas + GSAP with `-14 LUFS` audio and safe-zone captions."
+### 1. New 2D Explainer / Stickman
+> "Read `AGENTS.md` and `rules/01-core-code-to-video.md`. Build a 30s `9:16` explainer in `projects/ep1-dns/` using Motion Canvas + GSAP with `-14 LUFS` audio and safe-zone captions."
 
-> "Read `AGENTS.md`, `rules/02-blender-cycles-3d-stylized.md`, and `rules/03-cloud-render-and-compositing.md`. Set up a Blender 5.x Cycles Golden Hour scene with `CUT TO:` `TRACK_TO` cameras, run the raycast audit, and prepare `blender_cycles_render_template.ipynb` for Colab Pro."
+### 2. New 3D Stylized Hybrid (Blender + Colab Pro)
+> "Read `AGENTS.md`, `rules/02-blender-cycles-3d-stylized.md`, and `rules/03-cloud-render-and-compositing.md`. Build a Golden Hour scene in `projects/ep2-story/` with multi-part props, articulated rigs, 2-frame RMS lip-sync, `CUT TO:` `TRACK_TO` cameras, run raycast + side-3/4 contact audits, and prep `blender/render_colab.ipynb`."
+
+### 3. Fast Local Revision (VO, Subtitles, or Recap Insert — Zero 3D Re-Render)
+> "Read `rules/03-cloud-render-and-compositing.md` and `rules/04-voiceover-elevenlabs-audio.md`. Update the subtitles / replace the attached recap MP4 / tweak the `-14 LUFS` mix inside `projects/ep2-story/` and re-run `scripts/composite_local.py` without touching the rendered 3D frames."
+
+### 4. Fix 3D Lighting, Contact, or Camera Framing Before Cloud Render
+> "Read `rules/02-blender-cycles-3d-stylized.md`. Clear `timeline_markers` in memory only, render a side-3/4 EEVEE contact check for seated pose and prop grip, fix any cushion clipping or sky leak, re-pack `.blend`, and verify all 5 camera stills."
+
+---
+
+## Pre-Render & Final Delivery Checklists
+
+### Pre-Render Gate (Before Colab GPU)
+- [ ] `python3 scripts/doctor.py` passes core tools (`ffmpeg`, `ffprobe`, `node`).
+- [ ] Multi-part room & props closed (`Room_Ceiling`, trim, warm `AREA` fill) — zero sky leak.
+- [ ] Side-3/4 EEVEE check confirms seated hips rest on cushion, knees clear front edge, feet/slippers sit flat on floor.
+- [ ] `camera_raycast_audit.py` reports **zero** obstructions `< 2.0 m`.
+- [ ] Local joint axes verified (`rx < 0` swings forward) + Bezier easing + offset blinks + 2-frame RMS lip-sync.
+- [ ] Stale `frames/` folder on Google Drive deleted/renamed before rendering a new `.blend` version.
+
+### Final Delivery Gate (After Local Composite)
+- [ ] `ffprobe` confirms target resolution, fps (`30`/`60`), duration, H.264 video, and AAC `48 kHz` stereo audio.
+- [ ] Audio loudness normalized to **`-14 LUFS`** with sidechain BGM ducking.
+- [ ] Subtitles sit inside safe zone with clean spelling (no phonetic hacks like `ra-pènak`).
+- [ ] Visual inspection of **6 sampled frames** including transition joins (`3D → UI`, `UI → recap`, and GPU-switch seams).
+
+---
+
+## Troubleshooting Quick Table
+
+| Symptom / Error | Root Cause | Fix |
+| --- | --- | --- |
+| `SyntaxError: Unexpected token '(' ... is not valid JSON` in Colab | Uploaded Zstd-compressed `.blend` (or `._*.ipynb`) to Colab instead of `.ipynb` | Upload `.ipynb` to **Colab** (*File → Upload notebook*) and `.blend` to **Google Drive** |
+| Solid black Cycles frames | Camera behind wall, empty `compositing_node_group`, or missing ceiling/light | Run `camera_raycast_audit.py`; set `compositing_node_group = None` |
+| Characters render solid black in Cycles | `Solidify` outline ignores `use_backface_culling` in Cycles | Use `LightPath.Is Camera Ray × (1 - Geometry.Backfacing)` + `transparent_max_bounces >= 12` |
+| Arms swing behind the character's back | Wrong local X rotation sign on Z-up rig facing `-Y` | Use `rx < 0` to swing arms forward in front of chest |
+| Knees/shins clip through sofa cushion | Sofa seat too deep or pelvis floating too high | Match seat depth to chibi thigh length; run side-3/4 EEVEE check; cap seated bob to `±0.8 cm` |
+| Forgot to replace `.blend` on fast GPU (G4/A100) | Old `.blend` already started rendering | Click **Stop** on the **render cell only**, `rm -f .../frames/*.png`, re-run that cell |
+| GPU downgraded mid-render (`G4 → L4 → T4`) | Colab quota/availability shift | Re-run notebook; *auto-resume* skips finished frames (`> 10 KB`) with matching OIDN color |
+| Random `4 KB` `._*` files break uploads/zips | macOS AppleDouble metadata on exFAT external drives | Ignore `._*` during upload and delete `._*` after unzipping locally |
 
 ---
 

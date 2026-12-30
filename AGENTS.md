@@ -20,7 +20,8 @@
 
 ## 3. Standard End-to-End Workflow
 
-1. **Brief & Specs:** Confirm duration, aspect ratio (`9:16`, `16:9`, `1:1`), visual style, narration language, and target platform.
+0. **Core Setup (Once per Workspace):** Run `python3 scripts/doctor.py` to check local tools (`ffmpeg`, `ffprobe`, `node`, `Pillow`, `blender`), and scaffold each new isolated episode with `python3 scripts/new_episode.py <slug> --type 3d|2d` (inside gitignored `projects/<slug>/`).
+1. **Brief & Specs:** Fill out `projects/<slug>/BRIEF.md` — confirm duration, aspect ratio (`9:16`, `16:9`, `1:1`), visual style, narration language, and target platform.
 2. **Script & Beat Breakdown:** Split into 2–4s visual beats with concrete action and camera framing.
 3. **Preview & Audits Before Long Renders:** Render keyframe stills (EEVEE / Playwright) and run camera obstruction audits (`< 2.0m` raycast sweep) before spending cloud GPU quota.
 4. **Voiceover & Timing Lock:** Generate audio first (`eleven_v4` / Kokoro offline) and lock scene durations (or adapt to existing 3D frames via `vo_cues.json`).

@@ -20,22 +20,25 @@ git clone https://github.com/ardianryan/explainer-video-rules.git my-video-studi
 cd my-video-studio
 ```
 
-### Langkah 2 — Cek Prasyarat Lokal
-- **Wajib (semua video):** `ffmpeg`, `python3` (+ `Pillow` untuk *compositing*), dan `node` (Node.js 18+).
+### Langkah 2 — Cek Prasyarat Lokal (`doctor.py`)
+```bash
+python3 scripts/doctor.py
+```
+- **Wajib (semua video):** `ffmpeg`, `ffprobe`, `python3` (+ `Pillow` untuk *compositing*), dan `node` (Node.js 18+).
 - **Untuk animasi 3D *stylized*:** [Blender](https://www.blender.org/) 5.x (merakit scene & cek cepat EEVEE di lokal) + [Google Colab](https://colab.research.google.com/) Pro (render Cycles GPU cepat di cloud).
 - **Opsional:** ElevenLabs (`eleven_v4`) atau Kokoro TTS untuk *voiceover*, serta Playwright untuk *insert* UI `60 fps` tajam.
 
 ### Langkah 3 — Buka Folder di AI Coding Agent
 Buka folder `my-video-studio/` di **Antigravity, Cursor, Claude Code, atau Codex**. AI agent akan otomatis membaca `AGENTS.md`, `CLAUDE.md`, atau `.cursorrules` lalu hanya memuat modul `rules/*.md` yang relevan sesuai kebutuhan.
 
-### Langkah 4 — Buat Episode Baru Terpisah di `projects/<nama-episode>/`
-Mulai produksi dengan prompt siap salin seperti ini:
+### Langkah 4 — Buat Kerangka Episode Baru (`new_episode.py`)
+```bash
+python3 scripts/new_episode.py ep1-topik-ku --type 3d   # atau --type 2d
+```
+Perintah ini otomatis membuat folder terpisah di `projects/ep1-topik-ku/` lengkap dengan `BRIEF.md` dan salinan template siap pakai (notebook Colab, compositor lokal, mixer audio). Lalu kirim prompt:
 ```text
-Baca AGENTS.md dan modul rules/*.md yang relevan.
-Buat episode baru yang terpisah di dalam projects/ep1-topik-ku/ (jangan ubah file core).
-Spesifikasi: rasio 9:16, durasi 45 detik, narasi Bahasa Indonesia (eleven_v4, gaya santai),
-scene 3D stylized Golden Hour dengan properti multi-bagian, rig karakter ekspresif,
-dan compositing lokal terpisah (audio -14 LUFS + subtitle di safe zone).
+Baca AGENTS.md, projects/ep1-topik-ku/BRIEF.md, dan modul rules/*.md yang relevan.
+Kerjakan seluruh perubahan di dalam projects/ep1-topik-ku/ (jangan ubah file core).
 Mulai dari naskah, beat breakdown, dan rencana preview lokal dulu.
 ```
 
@@ -70,6 +73,9 @@ explainer-video-rules/
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, HDRI Golden Hour, outline Cycles, kamera CUT TO, joget luwes
 │   ├── 03-cloud-render-and-compositing.md # Render Colab Pro Cycles GPU + compositing lokal grid 100px
 │   └── 04-voiceover-elevenlabs-audio.md # Voiceover ElevenLabs eleven_v4 natural, fonetik & mix -14 LUFS
+├── scripts/                           # Utilitas CLI core
+│   ├── doctor.py                      # Cek lingkungan (ffmpeg, ffprobe, node, Pillow, Blender)
+│   └── new_episode.py                 # Membuat folder episode terpisah projects/<slug>/
 └── examples/                          # Template siap pakai & siap dijalankan
     ├── README.md                      # Panduan pemakaian setiap template
     ├── colab/
@@ -81,6 +87,29 @@ explainer-video-rules/
     │   └── grid_calibration_and_composite.py # Grid kalibrasi 100px + compositor lokal Pillow/FFmpeg
     └── audio/
         └── mix_audio_template.mjs     # Mixer audio Node.js + FFmpeg (-14 LUFS + auto-ducking)
+```
+
+### Anatomi Folder Episode (`projects/<slug>/`)
+```text
+projects/ep1-topik-ku/                 # Diabaikan Git agar pembaruan core selalu bersih
+├── BRIEF.md                           # Spesifikasi, profil suara, beat breakdown & checklist QC
+├── assets/                            # vo/ (.mp3), audio/ (BGM/SFX), images/
+├── blender/                           # (3D) skrip scene, .blend packed, render_colab.ipynb
+├── ui-phone/                          # (3D) opsional insert UI flagship 60fps (HTML/SVG/Playwright)
+├── scripts/                           # mix_audio.mjs & composite_local.py
+└── exports/                           # eevee_checks/, colab_frames/, qc/, MP4 final
+```
+
+### Alur Produksi End-to-End
+
+```mermaid
+flowchart LR
+  A["1. Clone Core + doctor.py"] --> B["2. new_episode.py + BRIEF.md"]
+  B --> C["3. Naskah + VO (eleven_v4)"]
+  C --> D["4. EEVEE Stills + Audit Samping/Raycast"]
+  D --> E["5. Render 3D Mentah GPU Colab"]
+  E --> F["6. Compositing Lokal (grid 100px + -14 LUFS)"]
+  F --> G["7. ffprobe + QC 6 Frame"]
 ```
 
 ---
@@ -122,11 +151,52 @@ Daftar lengkap tersedia di **[`SKILLS_AND_LINKS.md`](./SKILLS_AND_LINKS.md)**
 
 ---
 
-## Contoh Prompt Cepat
+## Playbook Prompt (4 Skenario Umum)
 
-> "Baca `AGENTS.md` dan `rules/01-core-code-to-video.md`. Buatkan video explainer 9:16 berdurasi 30 detik tentang cara kerja DNS menggunakan Motion Canvas + GSAP dengan audio `-14 LUFS` dan subtitle di *safe zone*."
+### 1. Explainer 2D / Stickman Baru
+> "Baca `AGENTS.md` dan `rules/01-core-code-to-video.md`. Buat video explainer `9:16` berdurasi 30 detik di `projects/ep1-dns/` memakai Motion Canvas + GSAP dengan audio `-14 LUFS` dan subtitle di *safe zone*."
 
-> "Baca `AGENTS.md`, `rules/02-blender-cycles-3d-stylized.md`, dan `rules/03-cloud-render-and-compositing.md`. Siapkan scene Blender 5.x Cycles bertema *Golden Hour* dengan kamera `CUT TO:` + `TRACK_TO`, jalankan audit *raycast*, lalu siapkan notebook Colab Pro."
+### 2. Animasi 3D *Stylized* Hybrid Baru (Blender + Colab Pro)
+> "Baca `AGENTS.md`, `rules/02-blender-cycles-3d-stylized.md`, dan `rules/03-cloud-render-and-compositing.md`. Bangun scene *Golden Hour* di `projects/ep2-cerita/` dengan properti multi-bagian, rig ekspresif, *lip-sync* RMS tiap 2 frame, kamera `CUT TO:` `TRACK_TO`, jalankan audit *raycast* + cek kontak samping 3/4, lalu siapkan `blender/render_colab.ipynb`."
+
+### 3. Revisi Cepat Lokal (VO, Subtitle, atau Video Recap — Tanpa Render Ulang 3D)
+> "Baca `rules/03-cloud-render-and-compositing.md` dan `rules/04-voiceover-elevenlabs-audio.md`. Perbarui subtitle / ganti video recap sisipan / rapikan mix `-14 LUFS` di `projects/ep2-cerita/` lalu jalankan ulang `scripts/composite_local.py` tanpa mengubah frame 3D yang sudah selesai."
+
+### 4. Perbaikan Pencahayaan, Kontak Duduk, atau Kamera Sebelum Render Cloud
+> "Baca `rules/02-blender-cycles-3d-stylized.md`. Hapus sementara `timeline_markers` di memori saja, render cek samping 3/4 EEVEE untuk posisi duduk & genggaman properti, perbaiki bagian yang tembus/bocor langit, *pack* ulang `.blend`, dan verifikasi ulang kelima kamera."
+
+---
+
+## Checklist Pra-Render & Final QC
+
+### Gerbang Pra-Render (Sebelum Render GPU Colab)
+- [ ] `python3 scripts/doctor.py` lulus untuk tool inti (`ffmpeg`, `ffprobe`, `node`).
+- [ ] Ruangan & properti multi-bagian tertutup rapat (`Room_Ceiling`, lis plafon, *AREA* fill hangat) — nol bocor langit.
+- [ ] Cek samping 3/4 EEVEE membuktikan pinggul menempel di bantal, lutut melewati tepi depan sofa, dan sandal menapak lantai.
+- [ ] `camera_raycast_audit.py` mencatat **nol** halangan `< 2,0 m`.
+- [ ] Arah sendi lokal terverifikasi (`rx < 0` mengayun ke depan) + kurva Bezier + *offset* kedipan + *lip-sync* RMS tiap 2 frame.
+- [ ] Folder `frames/` lama di Google Drive sudah dihapus/*rename* sebelum render `.blend` versi baru.
+
+### Gerbang Pengiriman Akhir (Setelah Compositing Lokal)
+- [ ] `ffprobe` mengonfirmasi resolusi, fps (`30`/`60`), durasi, video H.264, dan audio AAC `48 kHz` stereo.
+- [ ] Loudness audio dinormalisasi ke **`-14 LUFS`** dengan *sidechain ducking* musik latar.
+- [ ] Subtitle berada di dalam *safe zone* dengan ejaan bersih (tanpa trik fonetik seperti `ra-pènak`).
+- [ ] Pemeriksaan visual **6 frame sampel** termasuk titik sambung transisi (`3D → UI`, `UI → recap`, dan batas ganti GPU).
+
+---
+
+## Tabel Troubleshooting Cepat
+
+| Gejala / Error | Penyebab Utama | Solusi Cepat |
+| --- | --- | --- |
+| `SyntaxError: Unexpected token '(' ... is not valid JSON` di Colab | File `.blend` (Zstd) atau `._*.ipynb` ter-upload ke Colab | Upload `.ipynb` ke **Colab** (*File → Upload notebook*) dan `.blend` ke **Google Drive** |
+| Frame Cycles hitam pekat semua | Kamera di balik dinding, `compositing_node_group` kosong, atau atap/lampu kurang | Jalankan `camera_raycast_audit.py`; set `compositing_node_group = None` |
+| Karakter tampak hitam pekat di Cycles | Outline `Solidify` mengabaikan `use_backface_culling` | Pakai node `LightPath.Is Camera Ray × (1 - Geometry.Backfacing)` + `transparent_max_bounces >= 12` |
+| Tangan berayun ke belakang punggung | Salah tanda rotasi sumbu X lokal (Z-up hadap `-Y`) | Gunakan `rx < 0` agar tangan mengayun ke depan dada |
+| Lutut/betis tembus bantal sofa | Dudukan sofa terlalu dalam atau panggul melayang | Sesuaikan kedalaman sofa dengan paha chibi; cek sudut samping 3/4; batasi ayunan duduk `±0,8 cm` |
+| Lupa ganti `.blend` saat dapat GPU cepat (G4/A100) | Render sudah terlanjur berjalan dengan file lama | Klik **Stop** pada **sel render saja**, jalankan `rm -f .../frames/*.png`, lalu **Run** ulang sel render |
+| GPU turun di tengah jalan (`G4 → L4 → T4`) | Pergantian kuota/ketersediaan Colab | Jalankan ulang notebook; *auto-resume* melewati frame selesai (`> 10 KB`) dengan warna OIDN konsisten |
+| Muncul file `4 KB` `._*` mengganggu upload/zip | Metadata AppleDouble macOS di drive eksternal exFAT | Abaikan `._*` saat upload dan hapus `._*` setelah ekstrak zip di lokal |
 
 ---
 
