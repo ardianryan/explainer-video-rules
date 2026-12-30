@@ -20,7 +20,9 @@
 - Verify local joint axes (Blender Z-up facing -Y: rx < 0 swings arms forward in front of chest).
 - Expressive dance rigs: separate hip sway, torso counter-rotation, knee bounce + squash-and-stretch, elbow bend, head bob/tilt, secondary motion; sync to song BPM with Bezier easing and phase offsets.
 - Run examples/blender/camera_raycast_audit.py (< 2.0m check) before cloud renders; close interior ceilings/trim + run a side-3/4 EEVEE furniture contact audit (clear timeline_markers in memory) so seated knees/slippers never clip cushions or float.
-- Drive 3D lip-sync from real VO MP3 RMS envelopes every 2 frames; add natural blinks (~96-108f) and narrow brows (<= 0.115, +/-12 deg) so brows never cross.
+- Multi-part asset & environment detailing: build rooms with closed ceilings, crown trim, window sills, pendant/AREA fill; break furniture/props into parts (sofa legs, rail, 3 seat + reclined back cushions, armrests, throw pillows; mug with torus handle + saucer; cookies; local props like sapu ijuk; flagship phone camera island) scaled to chibi ergonomics.
+- Layered character detailing: readable costume layers (solid seated hip/shorts block, draped hijab/daster, rounded feet + slippers with sole/strap), glossy eyes, blush, mouth+tongue pivot, narrow non-crossing brows (<= 0.115, +/-12 deg), and natural hand-prop contact gripping props from both sides.
+- Expressive motion craft: multi-segment FK chain (root->pelvis->torso->head, upper_arm->forearm, thigh->shin), AUTO_CLAMPED Bezier easing, phase offsets/follow-through, continuous idle/breathing with offset blinks (~96-108f per character), grounded seated pelvis bob (+/-0.8cm), 2-frame RMS-driven 3D lip-sync, and foley-synced prop motion.
 
 ## Cloud Render & Compositing
 - Render clean text-free 3D frames on Colab Pro (OPTIX/CUDA, 16 samples, adaptive_threshold=0.05, max_bounces=4, OIDN, Drive auto-resume, runtime.unassign()).

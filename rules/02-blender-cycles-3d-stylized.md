@@ -32,19 +32,34 @@
   - Jarak lutut melewati tepi depan dudukan (`Y_knee + half_shin_depth <= Y_sofa_front`) sehingga betis/kaki tidak menembus bantal sofa.
   - Telapak kaki/sandal menapak rata di karpet/lantai, dan gerak *groove/breathing* panggul saat duduk dibatasi kecil (`±0,8 cm`).
 
-## 4. Rig Karakter, Arah Sendi & Animasi Joget Luwes
+## 4. Detailing Aset & Lingkungan (Multi-Part Craft, Bukan Kubus Tunggal)
+- **Struktur Ruangan Utuh:** Tutup plafon (`Room_Ceiling`), tambahkan lis plafon (*crown trim*), kusen pintu, ambang jendela (*window sill*), serta lampu gantung + lampu pengisi (*AREA* fill hangat) agar ruangan terasa nyata dan bebas bocor langit.
+- **Furnitur & Properti Multi-Bagian:** Pecah furnitur dan properti menjadi komponen detail — contoh:
+  - *Sofa:* kaki kayu + rangka bawah + 3 bantal dudukan terpisah + 3 sandaran miring (`-0.12 rad`) + sandaran tangan + bantal lempar.
+  - *Meja tamu:* cangkir keramik dengan gagang *torus*, tatakan (*saucer*), permukaan kopi, dan piring camilan/kue.
+  - *Properti lokal & gawai:* *sapu ijuk* (gagang kayu, kerah merah, serabut gelap ber-*bump* kasar) dan *smartphone flagship* (pulau kamera vertikal timbul, cincin lensa terpisah, bodi metalik, layar emisif).
+- **Proporsi Ergonomis Sesuai Karakter:** Sesuaikan tinggi dan kedalaman furnitur dengan panjang paha/betis rig karakter agar lutut melewati tepi dudukan dan kaki menapak lantai/karpet secara natural.
+
+## 5. Detailing Karakter, Arah Sendi & Animasi Ekspresif (*Motion Craft*)
+- **Siluet & Kostum Berlapis:** Gunakan potongan busana berlapis yang mudah dibaca (garis kaus, blok pinggul/celana pendek agar area duduk solid tanpa celah, rok daster + *drape* kerudung, serta telapak kaki membulat + sandal/sepatu dengan sol dan tali terpisah).
+- **Anatomi Wajah 3D/2.5D & Ekspresi Mikro:**
+  - Mata membulat mengilap, perona pipi (*blush*), serta rongga mulut + lidah pada pivot terpisah.
+  - Alis ramping (`<= 0.115`) dengan rotasi miring maksimal `±12°` agar tidak pernah bertabrakan/menyilang saat berpindah emosi (mis. kesal → hangat).
+- **Genggaman Properti Natural (*Hand-Prop Contact*):** Posisikan lengan atas dan lengan bawah sehingga kedua tangan benar-benar mengapit sisi kiri-kanan properti (HP, gagang sapu, piala) — jangan melayang jauh di samping badan.
 - **Verifikasi Arah Rotasi Sendi Lokal:** Pada sistem Z-up Blender dengan karakter menghadap `-Y` (lengan menggantung ke `-Z`):
   - Rotasi **`rx < 0`** mengayunkan lengan **ke depan dada (`-Y`)**.
   - Rotasi `rx > 0` mengayunkan lengan **ke belakang punggung (`+Y`)** (kesalahan umum!).
-- **Animasi Joget Luwes & Tidak Kaku (*Expressive Motion*):**
+- **Hirarki Sendi Multi-Segmen & Prinsip Gerak Hidup (Anti-Kaku):**
   - Hindari *rig* kaku yang hanya memutar `root` dan bahu (temuan *post-mortem* `v1` vs `v2`: lengan 1-segmen + *sampling* sinus linear terasa robotik).
-  - Wajib pisahkan hirarki sendi: `pelvis → torso → head`, `upper_arm → forearm`, dan `thigh → shin` (termasuk *hip/pelvis sway*, *torso counter-rotation*, tekukan lutut/*knee bounce* + *squash-and-stretch*, tekukan siku, *head bob/tilt*, serta *secondary motion* pada rambut/dasi/rok).
-  - Sinkronkan tempo gerakan ke **BPM asli lagu**, gunakan kurva *easing* **Bezier** (`apply_bezier_easing()` di `examples/blender/pbr_and_outline_helpers.py`), terapkan *phase offset* antar-sendi (pinggul → bahu → lengan → kepala), dan tambahkan *continuous breath/idle* di antara dialog.
-- **Lip-Sync 3D Berbasis Audio & Ekspresi Wajah:**
+  - Wajib pisahkan rantai sendi: `root → pelvis → torso → head`, `upper_arm → forearm`, dan `thigh → shin`.
+  - **Kurva Bezier (`AUTO_CLAMPED`):** Selalu gunakan `apply_bezier_easing()` — hindari interpolasi linear.
+  - ***Phase Offset* & *Follow-Through*:** Pinggul bergerak lebih dulu, diikuti bahu/torso (*counter-rotation*), lengan, lalu kepala/rambut/dasi/rok (*secondary motion*).
+  - ***Continuous Idle / Breathing*:** Karakter tidak boleh membeku saat karakter lain berbicara; beri napas halus, anggukan kecil, dan kedipan mata (`~96–108` frame dengan *offset* berbeda tiap karakter agar tidak berkedip serempak).
+  - **Kontak Terkunci (*Grounded Contact*):** Saat duduk, batasi ayunan vertikal panggul (`±0,8 cm`) agar tetap menempel di bantal; saat berdiri/joget, terapkan *knee bounce* + *squash-and-stretch* sinkron **BPM asli lagu**.
+- **Sinkronisasi Gerak ke Audio (Lip-Sync & Foley):**
   - Ekstrak amplop RMS asli dari MP3 VO lewat FFmpeg (`8 kHz mono f32le`) tiap 2 frame untuk menggerakkan `scale.z` / `scale.x` mulut 3D agar sinkron dengan ucapan.
-  - Tambahkan kedipan mata alami (*blink*) tiap `~96–108` frame.
-  - Batasi lebar alis (`<= 0.115`) dan rotasi miring (`±12°` maks.) agar alis tidak pernah bertabrakan/menyilang saat berpindah emosi (mis. kesal → hangat).
+  - Sinkronkan aksi properti (mis. ayunan *sapu ijuk* Ibu) ke tempo *foley* (`"sek-sek-sek"`).
 
-## 5. Detail UI HP Flagship & Parodi Aplikasi
+## 6. Detail UI HP Flagship & Parodi Aplikasi
 - Ketika cerita menampilkan layar HP, desain perangkat dan antarmuka secara autentik setara *flagship* (*bezel* tipis, *punch-hole*, *status bar* sinyal/baterai/jam, *gesture bar*, serta logo parodi vektor SVG tajam — jangan pakai *mockup* kasar atau emoji).
 - Untuk keterbacaan tajam, render *insert* UI secara deterministik pada `60 fps` (HTML/CSS/SVG + Playwright `seekToTime(t)`), lalu sambungkan dari *shot* 3D *push-in* ke insert UI dan video tujuan menggunakan *xfade* halus (`0.22s`) serta *zoom-in* eksponensial (`logScale`).
