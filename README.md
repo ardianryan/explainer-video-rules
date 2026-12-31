@@ -2,7 +2,7 @@
 
 # Explainer Video Rules (`explainer-video-rules`)
 
-**English** | [Bahasa Indonesia](./README.id.md)
+**English** | [Bahasa Indonesia](./README.id.md) | [Changelog](./CHANGELOG.md)
 
 Battle-tested **AI agent rules, required skills with direct GitHub links, and runnable code/Colab templates** for producing deterministic **2D explainer, stickman storytelling, kinetic typography, motion graphics, and 3D stylized (Blender Cycles + Cloud GPU + ElevenLabs)** videos with AI coding agents.
 

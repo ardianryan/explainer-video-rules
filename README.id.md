@@ -2,7 +2,7 @@
 
 # Explainer Video Rules (`explainer-video-rules`)
 
-[English](./README.md) | **Bahasa Indonesia**
+[English](./README.md) | **Bahasa Indonesia** | [Changelog](./CHANGELOG.md)
 
 Kumpulan **aturan AI agent, katalog skill dengan *hotlink* langsung ke repositori GitHub, serta template kode & notebook Google Colab** untuk memproduksi video **explainer 2D, *stickman storytelling*, tipografi kinetik, *motion graphics*, dan animasi 3D *stylized* (Blender Cycles + Cloud GPU + ElevenLabs)** secara deterministik dan konsisten.
 
