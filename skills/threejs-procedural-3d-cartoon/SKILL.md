@@ -7,7 +7,8 @@ description: Build single-file procedural 3D toy-cartoon scenes using Three.js r
 
 Gunakan skill ini saat membuat adegan animasi **3D kartun/mainan (*toy-cartoon*)** dalam **satu file HTML siap buka** menggunakan **Three.js r170** — cepat dipratinjau di browser dan deterministik untuk direkam ke MP4 tanpa Blender/GPU cloud.
 
-> Referensi wajib: [`../../rules/05-cinematography-acting-and-fx.md`](../../rules/05-cinematography-acting-and-fx.md) (shot variation, *reaction beat*, *idle motion*, *camera orbit/shake*, *lightning flicker*, dan *ambience*).
+> **Posisi Track:** Ini adalah **Track Low-Spec / Preview Cepat (Non-Colab)** di browser tanpa Blender/GPU cloud. Untuk produksi utama berkualitas penuh (*quad modeling*, pakaian berlapis, PBR Fabric Sheen/Cavity AO, genangan & *water splash* Cycles), gunakan **Track Utama: Blender 5.x Cycles + Google Colab GPU** ([`../../rules/02-blender-cycles-3d-stylized.md`](../../rules/02-blender-cycles-3d-stylized.md), [`../../rules/03-cloud-render-and-compositing.md`](../../rules/03-cloud-render-and-compositing.md), [`../../rules/06-3d-modeling-clothing-pbr-water.md`](../../rules/06-3d-modeling-clothing-pbr-water.md)).
+> Referensi sinematografi lintas-pipeline: [`../../rules/05-cinematography-acting-and-fx.md`](../../rules/05-cinematography-acting-and-fx.md).
 
 ---
 

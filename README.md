@@ -73,9 +73,10 @@ explainer-video-rules/
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, Golden Hour HDRI, Solidify outline, CUT TO cameras, dance rig
 │   ├── 03-cloud-render-and-compositing.md # Colab Pro Cycles GPU + 100px-grid local compositing
 │   ├── 04-voiceover-elevenlabs-audio.md # ElevenLabs eleven_v4 natural pauses, phonetics & -14 LUFS mix
-│   └── 05-cinematography-acting-and-fx.md # Shot variation, orbit/shake, reaction beat, idle & weather FX
+│   ├── 05-cinematography-acting-and-fx.md # Shot variation, orbit/shake, reaction beat, idle & weather FX
+│   └── 06-3d-modeling-clothing-pbr-water.md # Primary 3D: quad modeling, clothing, PBR fabric & water splash
 ├── skills/                            # Local repo-scoped skills
-│   └── threejs-procedural-3d-cartoon/ # Three.js r170 single-file procedural 3D cartoon skill
+│   └── threejs-procedural-3d-cartoon/ # Low-Spec Track: Three.js r170 procedural 3D preview skill
 │       └── SKILL.md
 ├── scripts/                           # Core CLI utilities
 │   ├── doctor.py                      # Environment check (ffmpeg, ffprobe, node, Pillow, Blender)
@@ -86,6 +87,7 @@ explainer-video-rules/
     │   └── blender_cycles_render_template.ipynb # Colab Pro GPU render + overlay + auto-stop
     ├── blender/
     │   ├── pbr_and_outline_helpers.py # Blender 5.x outline, PBR, HDRI & TRACK_TO camera helpers
+    │   ├── modeling_pbr_water_helpers.py # Quad cleanup, Subsurf, fabric sheen/AO & rain/splash FX
     │   └── camera_raycast_audit.py    # Pre-render < 2.0m obstruction sweep for all CUT TO cameras
     ├── compositing/
     │   └── grid_calibration_and_composite.py # 100px calibration grid + Pillow/FFmpeg local compositor

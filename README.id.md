@@ -73,9 +73,10 @@ explainer-video-rules/
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, HDRI Golden Hour, outline Cycles, kamera CUT TO, joget luwes
 │   ├── 03-cloud-render-and-compositing.md # Render Colab Pro Cycles GPU + compositing lokal grid 100px
 │   ├── 04-voiceover-elevenlabs-audio.md # Voiceover ElevenLabs eleven_v4 natural, fonetik & mix -14 LUFS
-│   └── 05-cinematography-acting-and-fx.md # Variasi shot, orbit/shake, reaction beat, idle & weather FX
+│   ├── 05-cinematography-acting-and-fx.md # Variasi shot, orbit/shake, reaction beat, idle & weather FX
+│   └── 06-3d-modeling-clothing-pbr-water.md # Track Utama 3D: quad modeling, pakaian, PBR fabric & water splash
 ├── skills/                            # Skill lokal di dalam repo
-│   └── threejs-procedural-3d-cartoon/ # Skill Three.js r170 single-file 3D kartun prosedural
+│   └── threejs-procedural-3d-cartoon/ # Track Low-Spec: Three.js r170 preview 3D prosedural
 │       └── SKILL.md
 ├── scripts/                           # Utilitas CLI core
 │   ├── doctor.py                      # Cek lingkungan (ffmpeg, ffprobe, node, Pillow, Blender)
@@ -86,6 +87,7 @@ explainer-video-rules/
     │   └── blender_cycles_render_template.ipynb # Render GPU Colab Pro + overlay + auto-stop
     ├── blender/
     │   ├── pbr_and_outline_helpers.py # Helper Blender 5.x (outline, PBR, HDRI & kamera TRACK_TO)
+    │   ├── modeling_pbr_water_helpers.py # Cleanup quad, Subsurf, fabric sheen/AO & rain/splash FX
     │   └── camera_raycast_audit.py    # Audit raycast < 2,0 m pada seluruh kamera sebelum render cloud
     ├── compositing/
     │   └── grid_calibration_and_composite.py # Grid kalibrasi 100px + compositor lokal Pillow/FFmpeg
