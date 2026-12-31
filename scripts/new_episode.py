@@ -116,6 +116,18 @@ def main():
                 target / "blender" / "render_colab.ipynb",
             ),
             (
+                examples_dir / "blender" / "pbr_and_outline_helpers.py",
+                target / "blender" / "pbr_and_outline_helpers.py",
+            ),
+            (
+                examples_dir / "blender" / "modeling_pbr_water_helpers.py",
+                target / "blender" / "modeling_pbr_water_helpers.py",
+            ),
+            (
+                examples_dir / "blender" / "camera_raycast_audit.py",
+                target / "blender" / "camera_raycast_audit.py",
+            ),
+            (
                 examples_dir / "compositing" / "grid_calibration_and_composite.py",
                 target / "scripts" / "composite_local.py",
             ),

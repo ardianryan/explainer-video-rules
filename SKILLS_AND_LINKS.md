@@ -73,3 +73,15 @@ Complete curated index of **recommended skills, animation libraries, 3D asset pa
 - **`svg-character-animation` & `pose-library-design`** — Clean FK rigs, reusable pose cycles, and expressive motion timing.
 - **`character-animation-qa`** — Automated frame sampling, Playwright preview & FFprobe verification checks.
 - **`elevenlabs` & `ffmpeg-skill`** — TTS prompt crafting, pause handling, sidechain ducking, and broadcast-ready MP4 mastering.
+
+### Repo-Included Skills, Rules & Flagship 3D Helpers
+- **Primary Flagship 3D Track (Blender 5.x Cycles + Google Colab Pro):**
+  - [`rules/06-3d-modeling-clothing-pbr-water.md`](./rules/06-3d-modeling-clothing-pbr-water.md) — Quad `bmesh` modeling, `Subsurf` + `Weighted Normals`, layered clothing, PBR fabric sheen & cavity AO, wet puddles & procedural water splash.
+  - [`examples/blender/modeling_pbr_water_helpers.py`](./examples/blender/modeling_pbr_water_helpers.py) — Ready-to-import Blender 5.x helpers for topology cleanup, fabric shaders, wet asphalt & rain/splash FX.
+  - [`examples/blender/pbr_and_outline_helpers.py`](./examples/blender/pbr_and_outline_helpers.py) — Cycles-safe `Solidify` outline, Golden Hour HDRI world & `TRACK_TO` `CUT TO:` camera helpers.
+  - [`examples/blender/camera_raycast_audit.py`](./examples/blender/camera_raycast_audit.py) — Pre-render `< 2.0m` obstruction sweep across all cameras.
+- **Cross-Pipeline Cinematography & Acting:**
+  - [`rules/05-cinematography-acting-and-fx.md`](./rules/05-cinematography-acting-and-fx.md) — Shot variation (`ECU–LS`, `OTS`, `Dutch`), camera orbit/shake, 4-stage reaction beat, layered idle motion & weather/lightning FX.
+- **Low-Spec / Fast Preview Track (Three.js r170 Single-File HTML):**
+  - [`skills/threejs-procedural-3d-cartoon/SKILL.md`](./skills/threejs-procedural-3d-cartoon/SKILL.md) — Local repo skill for browser-native procedural 3D toy-cartoon scenes (`9:16`, pure `t` loop).
+  - [`examples/threejs/halte_hujan_starter.html`](./examples/threejs/halte_hujan_starter.html) & [`examples/threejs/capture_threejs_mp4.mjs`](./examples/threejs/capture_threejs_mp4.mjs).
