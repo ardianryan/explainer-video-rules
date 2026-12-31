@@ -45,7 +45,10 @@
 - **Anatomi Wajah 3D/2.5D & Ekspresi Mikro:**
   - Mata membulat mengilap, perona pipi (*blush*), serta rongga mulut + lidah pada pivot terpisah.
   - Alis ramping (`<= 0.115`) dengan rotasi miring maksimal `±12°` agar tidak pernah bertabrakan/menyilang saat berpindah emosi (mis. kesal → hangat).
-- **Genggaman Properti Natural (*Hand-Prop Contact*):** Posisikan lengan atas dan lengan bawah sehingga kedua tangan benar-benar mengapit sisi kiri-kanan properti (HP, gagang sapu, piala) — jangan melayang jauh di samping badan.
+- **Genggaman Properti Natural (*Hand-Prop Contact*):**
+  - Untuk gawai kecil pada karakter chibi tanpa jari (mis. HP), boleh diposisikan rapi di depan dada/diapit kedua lengan agar layar/bodi tetap jelas di kamera.
+  - **Wajib untuk Properti Panjang / Berayun (*Sapu Ijuk*, Payung, Tongkat, Mikrofon):** **Jangan** pernah menempelkannya bebas ke `torso`! Wajib *parent* langsung ke sendi tangan/lengan bawah (`farm_L` / `farm_R` atau *empty* `hand_grip`) dengan titik tumpu (*pivot*) tepat di genggaman dan sumbu lokal terkalibrasi, sehingga saat lengan berayun, gagang tidak pernah lepas, melayang, atau menembus wajah/bahu tokoh.
+  - Untuk properti besar seperti payung terbuka, posisikan di **sisi luar tokoh** agar tidak menutupi wajah siapa pun.
 - **Verifikasi Arah Rotasi Sendi Lokal:** Pada sistem Z-up Blender dengan karakter menghadap `-Y` (lengan menggantung ke `-Z`):
   - Rotasi **`rx < 0`** mengayunkan lengan **ke depan dada (`-Y`)**.
   - Rotasi `rx > 0` mengayunkan lengan **ke belakang punggung (`+Y`)** (kesalahan umum!).

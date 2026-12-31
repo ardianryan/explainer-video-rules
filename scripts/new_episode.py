@@ -12,11 +12,12 @@ SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
 
 
 def build_brief(slug, ep_type):
-    pipeline_label = (
-        "3D Stylized Hybrid (Blender Cycles + Colab Pro + Local 60fps Composite)"
-        if ep_type == "3d"
-        else "2D Code-First Explainer (Remotion / HyperFrames / Motion Canvas / GSAP)"
-    )
+    if ep_type == "3d":
+        pipeline_label = "3D Stylized Hybrid (Blender Cycles + Colab Pro + Local 60fps Composite)"
+    elif ep_type == "threejs":
+        pipeline_label = "Three.js r170 Procedural 3D Cartoon (Single-File HTML + Playwright MP4)"
+    else:
+        pipeline_label = "2D Code-First Explainer (Remotion / HyperFrames / Motion Canvas / GSAP)"
     return f"""# Episode Brief — `{slug}`
 
 - **Pipeline:** {pipeline_label}
@@ -58,9 +59,9 @@ def main():
     parser.add_argument(
         "--type",
         dest="ep_type",
-        choices=("3d", "2d"),
+        choices=("3d", "2d", "threejs"),
         default="3d",
-        help="Episode pipeline type: '3d' (default) or '2d'.",
+        help="Episode pipeline type: '3d' (default), '2d', or 'threejs'.",
     )
     args = parser.parse_args()
 
@@ -98,6 +99,8 @@ def main():
             "exports/eevee_checks",
             "exports/colab_frames",
         ])
+    elif args.ep_type == "threejs":
+        subdirs.extend(["threejs"])
 
     for sub in subdirs:
         (target / sub).mkdir(parents=True, exist_ok=False)
@@ -115,6 +118,17 @@ def main():
             (
                 examples_dir / "compositing" / "grid_calibration_and_composite.py",
                 target / "scripts" / "composite_local.py",
+            ),
+        ])
+    elif args.ep_type == "threejs":
+        copies.extend([
+            (
+                examples_dir / "threejs" / "halte_hujan_starter.html",
+                target / "threejs" / "scene.html",
+            ),
+            (
+                examples_dir / "threejs" / "capture_threejs_mp4.mjs",
+                target / "scripts" / "capture_threejs_mp4.mjs",
             ),
         ])
 

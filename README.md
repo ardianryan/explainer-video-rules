@@ -33,7 +33,7 @@ Open `my-video-studio/` in **Antigravity, Cursor, Claude Code, or Codex**. Your 
 
 ### Step 4 — Scaffold an Isolated Episode (`new_episode.py`)
 ```bash
-python3 scripts/new_episode.py ep1-my-topic --type 3d   # or --type 2d
+python3 scripts/new_episode.py ep1-my-topic --type 3d   # or --type 2d | --type threejs
 ```
 This creates a ready-to-use folder inside `projects/ep1-my-topic/` with `BRIEF.md` and copied starter templates (Colab notebook, local compositor, audio mixer). Then prompt your agent:
 ```text
@@ -72,7 +72,11 @@ explainer-video-rules/
 │   ├── 01-core-code-to-video.md       # Deterministic render, Quality Doctrine, audio & QC gate
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, Golden Hour HDRI, Solidify outline, CUT TO cameras, dance rig
 │   ├── 03-cloud-render-and-compositing.md # Colab Pro Cycles GPU + 100px-grid local compositing
-│   └── 04-voiceover-elevenlabs-audio.md # ElevenLabs eleven_v4 natural pauses, phonetics & -14 LUFS mix
+│   ├── 04-voiceover-elevenlabs-audio.md # ElevenLabs eleven_v4 natural pauses, phonetics & -14 LUFS mix
+│   └── 05-cinematography-acting-and-fx.md # Shot variation, orbit/shake, reaction beat, idle & weather FX
+├── skills/                            # Local repo-scoped skills
+│   └── threejs-procedural-3d-cartoon/ # Three.js r170 single-file procedural 3D cartoon skill
+│       └── SKILL.md
 ├── scripts/                           # Core CLI utilities
 │   ├── doctor.py                      # Environment check (ffmpeg, ffprobe, node, Pillow, Blender)
 │   └── new_episode.py                 # Scaffolds isolated projects/<slug>/ episode workspace
@@ -85,6 +89,9 @@ explainer-video-rules/
     │   └── camera_raycast_audit.py    # Pre-render < 2.0m obstruction sweep for all CUT TO cameras
     ├── compositing/
     │   └── grid_calibration_and_composite.py # 100px calibration grid + Pillow/FFmpeg local compositor
+    ├── threejs/
+    │   ├── halte_hujan_starter.html   # Single-file Three.js r170 9:16 procedural night-rain scene
+    │   └── capture_threejs_mp4.mjs    # Deterministic Playwright + FFmpeg MP4 recorder
     └── audio/
         └── mix_audio_template.mjs     # Node.js + FFmpeg broadcast mixer (-14 LUFS + sidechain ducking)
 ```

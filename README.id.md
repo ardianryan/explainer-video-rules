@@ -33,7 +33,7 @@ Buka folder `my-video-studio/` di **Antigravity, Cursor, Claude Code, atau Codex
 
 ### Langkah 4 — Buat Kerangka Episode Baru (`new_episode.py`)
 ```bash
-python3 scripts/new_episode.py ep1-topik-ku --type 3d   # atau --type 2d
+python3 scripts/new_episode.py ep1-topik-ku --type 3d   # atau --type 2d | --type threejs
 ```
 Perintah ini otomatis membuat folder terpisah di `projects/ep1-topik-ku/` lengkap dengan `BRIEF.md` dan salinan template siap pakai (notebook Colab, compositor lokal, mixer audio). Lalu kirim prompt:
 ```text
@@ -72,7 +72,11 @@ explainer-video-rules/
 │   ├── 01-core-code-to-video.md       # Render deterministik, Quality Doctrine, audio & QC gate
 │   ├── 02-blender-cycles-3d-stylized.md # PBR, HDRI Golden Hour, outline Cycles, kamera CUT TO, joget luwes
 │   ├── 03-cloud-render-and-compositing.md # Render Colab Pro Cycles GPU + compositing lokal grid 100px
-│   └── 04-voiceover-elevenlabs-audio.md # Voiceover ElevenLabs eleven_v4 natural, fonetik & mix -14 LUFS
+│   ├── 04-voiceover-elevenlabs-audio.md # Voiceover ElevenLabs eleven_v4 natural, fonetik & mix -14 LUFS
+│   └── 05-cinematography-acting-and-fx.md # Variasi shot, orbit/shake, reaction beat, idle & weather FX
+├── skills/                            # Skill lokal di dalam repo
+│   └── threejs-procedural-3d-cartoon/ # Skill Three.js r170 single-file 3D kartun prosedural
+│       └── SKILL.md
 ├── scripts/                           # Utilitas CLI core
 │   ├── doctor.py                      # Cek lingkungan (ffmpeg, ffprobe, node, Pillow, Blender)
 │   └── new_episode.py                 # Membuat folder episode terpisah projects/<slug>/
@@ -85,6 +89,9 @@ explainer-video-rules/
     │   └── camera_raycast_audit.py    # Audit raycast < 2,0 m pada seluruh kamera sebelum render cloud
     ├── compositing/
     │   └── grid_calibration_and_composite.py # Grid kalibrasi 100px + compositor lokal Pillow/FFmpeg
+    ├── threejs/
+    │   ├── halte_hujan_starter.html   # Contoh single-file Three.js r170 9:16 halte malam hujan
+    │   └── capture_threejs_mp4.mjs    # Recorder deterministik Playwright + FFmpeg ke MP4
     └── audio/
         └── mix_audio_template.mjs     # Mixer audio Node.js + FFmpeg (-14 LUFS + auto-ducking)
 ```

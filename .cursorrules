@@ -35,4 +35,11 @@
 - Use blank-line breaks (\n\n) for natural pauses (//); never use ellipsis (...).
 - Keep phonetic spelling (e.g., ra-pènak, Ge-dèg, Sman-sa-ge) only in TTS prompts; keep clean spelling in subtitles.
 - Use tinny bandpass (highpass=420, lowpass=3200) + camera-synced pan/volume for diegetic phone speakers and subtle foley beneath dialogue.
+
+## Cinematography, Acting & Three.js r170 Skill
+- Vary shots inside a single scene (ECU, CU, MCU, MS, MLS, LS, Two-Shot, OTS, Low/High, Dutch Tilt) and use camera orbit (subtle +/-10-25 deg) or damped camera shake only on physical triggers.
+- Use a 4-stage reaction beat (anticipation -> eye dart + head turn first -> 0.18-0.30s hold -> full reaction) and layered idle motion (breathing, staggered blinks, micro eye glances, secondary sway).
+- Long/leveraged props (brooms, umbrellas, sticks) MUST be parented to hand/forearm joints (never loosely to torso); keep open umbrellas on the outer side so faces stay visible.
+- Weather FX: deterministic rain streaks (300+ lines from pure t), double-flash lightning flicker + micro shake + delayed thunder, warm-key vs cool-rim contrast, and living background windows.
+- For browser-native procedural 3D cartoon scenes, follow skills/threejs-procedural-3d-cartoon/SKILL.md and examples/threejs/halte_hujan_starter.html (Three.js r170 importmap, 9:16, pure 6s loop, window.seekToTime(t)).
 - When revising VO over rendered 3D frames, lock beat boundaries, export vo_cues.json, and apply gentle FFmpeg atempo (1.05-1.10) if needed.

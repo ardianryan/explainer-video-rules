@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Halte Malam Hujan — Three.js r170 Procedural Starter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #060812;
+      display: flex; align-items: center; justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #stage {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      position: relative;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+      background: #0b1430;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <script type="module">
+    import * as THREE from "three";
+
+    const LOOP_SEC = 6.0;
+    const params = new URLSearchParams(window.location.search);
+    const MOTION_ON = params.get("motion") === "1";
+
+    const stage = document.getElementById("stage");
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    stage.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c1633);
+    scene.fog = new THREE.FogExp2(0x0d1838, 0.042);
+
+    const outlineMat = new THREE.MeshBasicMaterial({ color: 0x161214, side: THREE.BackSide });
+    function withOutline(geo, mat, castShadow = true, receiveShadow = true) {
+      const grp = new THREE.Group();
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = receiveShadow;
+      const hull = new THREE.Mesh(geo, outlineMat);
+      hull.scale.setScalar(1.03);
+      grp.add(mesh, hull);
+      return grp;
+    }
+
+    function makeSarungTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#1f4b8f";
+      ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 256; i += 32) {
+        ctx.fillStyle = "rgba(125, 195, 255, 0.36)";
+        ctx.fillRect(i, 0, 12, 256);
+        ctx.fillRect(0, i, 256, 12);
+        ctx.fillStyle = "rgba(15, 32, 68, 0.45)";
+        ctx.fillRect(i + 20, 0, 4, 256);
+        ctx.fillRect(0, i + 20, 256, 4);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeHalteSignTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f4c430";
+      ctx.fillRect(0, 0, 512, 160);
+      ctx.strokeStyle = "#1f2937";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(10, 10, 492, 140);
+      ctx.fillStyle = "#111827";
+      ctx.font = "900 92px system-ui, -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("HALTE", 256, 84);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeBuildingWindowTexture(seedOffset = 0) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#16223d";
+      ctx.fillRect(0, 0, 256, 512);
+      for (let r = 0; r < 8; r++) {
+        for (let col = 0; col < 4; col++) {
+          const lit = ((r * 7 + col * 13 + seedOffset) % 5) < 2;
+          ctx.fillStyle = lit ? "#ffd670" : "#0e172c";
+          ctx.fillRect(24 + col * 58, 28 + r * 58, 34, 34);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // ------------------------------------------------------------------------
+    // 1. TOKOH (Toy-cartoon ~2.6m, head ~50% height, hierarchical pivots)
+    // ------------------------------------------------------------------------
+    function buildCartoonCharacter(opts) {
+      const tokoh = new THREE.Group();
+      const badan = new THREE.Group();
+      badan.position.y = 0.62;
+      tokoh.add(badan);
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: opts.skin, roughness: 0.62 });
+      const topMat = new THREE.MeshStandardMaterial({ color: opts.shirt, roughness: 0.78 });
+      const vestMat = new THREE.MeshStandardMaterial({ color: opts.vest, roughness: 0.74 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x22262e, roughness: 0.55 });
+      const inkMat = new THREE.MeshStandardMaterial({ color: 0x181312, roughness: 0.45 });
+      const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+      // Legs + chunky shoes
+      for (const sx of [-0.18, 0.18]) {
+        if (!opts.sarung) {
+          const leg = withOutline(new THREE.CapsuleGeometry(0.11, 0.28, 6, 12), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 }));
+          leg.position.set(sx, 0.34, 0);
+          tokoh.add(leg);
+        }
+        const shoe = withOutline(new THREE.BoxGeometry(0.24, 0.16, 0.36), shoeMat);
+        shoe.position.set(sx, 0.08, 0.06);
+        tokoh.add(shoe);
+      }
+
+      // Optional plaid sarung for Kakek
+      if (opts.sarung) {
+        const sarungMat = new THREE.MeshStandardMaterial({ map: makeSarungTexture(), roughness: 0.82 });
+        const sarung = withOutline(new THREE.CylinderGeometry(0.30, 0.35, 0.56, 18), sarungMat);
+        sarung.position.y = 0.42;
+        tokoh.add(sarung);
+      }
+
+      // Short rounded torso + vest
+      const torso = withOutline(new THREE.CylinderGeometry(0.32, 0.34, 0.68, 18), topMat);
+      torso.position.y = 0.34;
+      badan.add(torso);
+
+      const vest = withOutline(new THREE.CylinderGeometry(0.335, 0.355, 0.50, 18), vestMat);
+      vest.position.y = 0.36;
+      badan.add(vest);
+
+      // Arms with pivots EXACTLY at shoulders (badan > bahu > lengan)
+      const bahuL = new THREE.Group(); bahuL.position.set(-0.42, 0.56, 0); badan.add(bahuL);
+      const bahuR = new THREE.Group(); bahuR.position.set(0.42, 0.56, 0); badan.add(bahuR);
+      const lenganL = new THREE.Group(); bahuL.add(lenganL);
+      const lenganR = new THREE.Group(); bahuR.add(lenganR);
+
+      for (const grp of [lenganL, lenganR]) {
+        const arm = withOutline(new THREE.CapsuleGeometry(0.10, 0.34, 6, 12), skinMat);
+        arm.position.y = -0.22;
+        grp.add(arm);
+      }
+
+      // Neck pivot (badan > leher > kepala)
+      const leher = new THREE.Group();
+      leher.position.y = 0.68;
+      badan.add(leher);
+
+      const kepala = new THREE.Group();
+      kepala.position.y = 0.65; // head radius = 0.65 -> diameter 1.30m (~50% of 2.6m!)
+      leher.add(kepala);
+
+      const headSphere = withOutline(new THREE.SphereGeometry(0.65, 28, 22), skinMat);
+      kepala.add(headSphere);
+
+      // Hair / beanie
+      if (opts.role === "parkir") {
+        const hairMat = new THREE.MeshStandardMaterial({ color: 0x1e1815, roughness: 0.85 });
+        for (let i = 0; i < 18; i++) {
+          const ang = (i / 18) * Math.PI * 2;
+          const rad = 0.42 + (i % 2) * 0.08;
+          const curl = withOutline(new THREE.SphereGeometry(0.16, 10, 10), hairMat, true, false);
+          curl.position.set(Math.cos(ang) * rad, 0.48 + (i % 3) * 0.05, Math.sin(ang) * rad - 0.04);
+          kepala.add(curl);
+        }
+        const crown = withOutline(new THREE.SphereGeometry(0.24, 12, 12), hairMat, true, false);
+        crown.position.set(0, 0.62, -0.05);
+        kepala.add(crown);
+      } else {
+        const beanieMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.85 });
+        const beanie = withOutline(new THREE.SphereGeometry(0.66, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), beanieMat);
+        beanie.position.y = 0.24;
+        kepala.add(beanie);
+        const rim = withOutline(new THREE.TorusGeometry(0.58, 0.075, 10, 28), beanieMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = 0.30;
+        kepala.add(rim);
+      }
+
+      // Flush movable facial features on surface of head sphere (r=0.65)
+      const eyes = [];
+      const pupils = [];
+      const brows = [];
+      for (const side of [-1, 1]) {
+        const ex = side * 0.21;
+        const ey = 0.06;
+        const ez = Math.sqrt(Math.max(0.01, 0.65 * 0.65 - ex * ex - ey * ey));
+        const eyeGrp = new THREE.Group();
+        eyeGrp.position.set(ex, ey, ez + 0.01);
+        eyeGrp.lookAt(ex * 2, ey * 2, ez * 2);
+
+        const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), whiteMat);
+        sclera.scale.set(0.95, 1.12, 0.22);
+        eyeGrp.add(sclera);
+
+        const pupil = new THREE.Group();
+        pupil.position.set(0, 0, 0.025);
+        const black = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), inkMat);
+        black.scale.set(1, 1, 0.35);
+        const glint = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), whiteMat);
+        glint.position.set(0.022, 0.022, 0.018);
+        pupil.add(black, glint);
+        eyeGrp.add(pupil);
+
+        kepala.add(eyeGrp);
+        eyes.push(eyeGrp);
+        pupils.push(pupil);
+
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.04), opts.role === "kakek" ? new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }) : inkMat);
+        brow.position.set(ex, ey + 0.17, ez - 0.01);
+        brow.rotation.z = side * -0.06;
+        kepala.add(brow);
+        brows.push(brow);
+      }
+
+      // Small rounded nose
+      const nose = withOutline(new THREE.SphereGeometry(0.065, 12, 10), skinMat, false, false);
+      nose.position.set(0, -0.06, 0.655);
+      kepala.add(nose);
+
+      // Thick mustache
+      const musMat = new THREE.MeshStandardMaterial({ color: opts.role === "kakek" ? 0xf8fafc : 0x1b1512, roughness: 0.8 });
+      const musL = withOutline(new THREE.CapsuleGeometry(0.055, 0.13, 6, 8), musMat, false, false);
+      musL.position.set(-0.10, -0.15, 0.635); musL.rotation.z = Math.PI * 0.44;
+      const musR = withOutline(new THREE.CapsuleGeometry(0.055, 0.13, 6, 8), musMat, false, false);
+      musR.position.set(0.10, -0.15, 0.635); musR.rotation.z = -Math.PI * 0.44;
+      kepala.add(musL, musR);
+
+      // Separate movable mouth
+      const mouth = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.038, 0.12, 6, 10),
+        new THREE.MeshStandardMaterial({ color: 0x6b1d22, roughness: 0.7 })
+      );
+      mouth.position.set(0, -0.25, 0.60);
+      mouth.rotation.z = Math.PI / 2;
+      kepala.add(mouth);
+
+      return { tokoh, badan, leher, kepala, bahuL, bahuR, lenganL, lenganR, eyes, pupils, brows, mouth };
+    }
+
+    const parkir = buildCartoonCharacter({
+      role: "parkir", skin: 0xc28658, shirt: 0x14b8a6, vest: 0xf97316, sarung: false,
+    });
+    parkir.tokoh.position.set(-1.0, 0.14, 0.0);
+    scene.add(parkir.tokoh);
+
+    const kakek = buildCartoonCharacter({
+      role: "kakek", skin: 0xdba982, shirt: 0xfef3c7, vest: 0xd6c3a5, sarung: true,
+    });
+    kakek.tokoh.position.set(1.0, 0.14, 0.0);
+    scene.add(kakek.tokoh);
+
+    // Yellow open umbrella PARENTED to Kakek's OUTER arm (lenganR), offset outward so no face is blocked
+    const payung = new THREE.Group();
+    payung.position.set(0.05, -0.34, 0.08);
+    payung.rotation.z = -0.16;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.35, 10), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.4, roughness: 0.4 }));
+    pole.position.y = 1.15;
+    const canopyMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.48, side: THREE.DoubleSide });
+    const canopy = withOutline(new THREE.SphereGeometry(1.18, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), canopyMat);
+    canopy.position.set(0.18, 2.05, -0.05);
+    payung.add(pole, canopy);
+    kakek.bahuR.rotation.x = -0.35;
+    kakek.bahuR.rotation.z = 0.25;
+    kakek.lenganR.add(payung);
+
+    // ------------------------------------------------------------------------
+    // 2. TEMPAT (Halte, sidewalk, asphalt, 3 buildings w/ lit windows, rain)
+    // ------------------------------------------------------------------------
+    const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(32, 24), new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.36 }));
+    asphalt.rotation.x = -Math.PI / 2;
+    asphalt.position.set(0, 0, 2);
+    asphalt.receiveShadow = true;
+    scene.add(asphalt);
+
+    const sidewalk = new THREE.Mesh(new THREE.BoxGeometry(28, 0.14, 5.2), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.72 }));
+    sidewalk.position.set(0, 0.07, -1.3);
+    sidewalk.receiveShadow = true;
+    scene.add(sidewalk);
+
+    // Bus shelter (halte)
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.3 });
+    for (const px of [-2.4, 2.4]) {
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.25, 0.18), poleMat);
+      p.position.set(px, 1.76, -2.55);
+      p.castShadow = true;
+      scene.add(p);
+    }
+    const roof = withOutline(new THREE.BoxGeometry(5.6, 0.22, 2.2), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.55 }));
+    roof.position.set(0, 3.45, -1.85);
+    scene.add(roof);
+
+    const bench = withOutline(new THREE.BoxGeometry(3.8, 0.16, 0.65), new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.78 }));
+    bench.position.set(0, 0.68, -2.28);
+    scene.add(bench);
+
+    const sign = new THREE.Mesh(
+      new THREE.BoxGeometry(2.15, 0.68, 0.10),
+      new THREE.MeshStandardMaterial({ map: makeHalteSignTexture(), emissive: 0x3b2d00, emissiveIntensity: 0.35 })
+    );
+    sign.position.set(0, 3.92, -1.25);
+    scene.add(sign);
+
+    // 3 boxy background buildings with warm lit windows
+    const bSpecs = [
+      { x: -5.2, w: 4.2, h: 9.5, z: -7.5, s: 1 },
+      { x: 0.0,  w: 4.8, h: 12.0, z: -9.2, s: 3 },
+      { x: 5.2,  w: 4.0, h: 8.6, z: -7.8, s: 5 },
+    ];
+    for (const b of bSpecs) {
+      const bMat = new THREE.MeshStandardMaterial({ map: makeBuildingWindowTexture(b.s), roughness: 0.9 });
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, 3.0), bMat);
+      bMesh.position.set(b.x, b.h / 2, b.z);
+      scene.add(bMesh);
+    }
+
+    // 300 deterministic falling rain streaks (pure function of t!)
+    const RAIN_COUNT = 300;
+    const rainPos = new Float32Array(RAIN_COUNT * 6);
+    const rainSeeds = [];
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      const rx = ((i * 73.13) % 14) - 7;
+      const ry0 = (i * 19.7) % 10;
+      const rz = ((i * 37.9) % 10) - 4.5;
+      const spd = 9.0 + (i % 5) * 1.4;
+      rainSeeds.push({ rx, ry0, rz, spd });
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+    const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xa5c8ff, transparent: true, opacity: 0.5 }));
+    scene.add(rainLines);
+
+    // ------------------------------------------------------------------------
+    // 3. CAHAYA (Cool moonlight + soft shadow + warm front fill for clear faces)
+    // ------------------------------------------------------------------------
+    const hemi = new THREE.HemisphereLight(0x5274b8, 0x181c2b, 0.72);
+    scene.add(hemi);
+
+    const moon = new THREE.DirectionalLight(0x9ec5ff, 1.85);
+    moon.position.set(6, 10, 4);
+    moon.castShadow = true;
+    moon.shadow.mapSize.set(1024, 1024);
+    moon.shadow.camera.left = -6; moon.shadow.camera.right = 6;
+    moon.shadow.camera.top = 6; moon.shadow.camera.bottom = -2;
+    scene.add(moon);
+
+    const warmFill = new THREE.PointLight(0xffd28e, 10.5, 16, 1.5);
+    warmFill.position.set(-0.5, 2.5, 4.2);
+    scene.add(warmFill);
+
+    // ------------------------------------------------------------------------
+    // 4. KAMERA (Chest height, FOV 34 deg, feet in bottom quarter)
+    // ------------------------------------------------------------------------
+    const camera = new THREE.PerspectiveCamera(34, 9 / 16, 0.1, 60);
+    const BASE_CAM_POS = new THREE.Vector3(0, 2.05, 11.6);
+    const BASE_TARGET = new THREE.Vector3(0, 1.95, 0);
+    camera.position.copy(BASE_CAM_POS);
+    camera.lookAt(BASE_TARGET);
+
+    function resize() {
+      const w = stage.clientWidth || 540;
+      const h = stage.clientHeight || 960;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // ------------------------------------------------------------------------
+    // 5. GERAK (Pure deterministic loop of 6.0s; idle/rain/lightning when ?motion=1)
+    // ------------------------------------------------------------------------
+    function updateScene(tSec) {
+      const u = ((tSec % LOOP_SEC) + LOOP_SEC) % LOOP_SEC;
+      const ph = (u / LOOP_SEC) * Math.PI * 2;
+
+      // Rain always updates deterministically from t
+      const arr = rainGeo.attributes.position.array;
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const s = rainSeeds[i];
+        const y = ((s.ry0 - s.spd * u) % 10 + 10) % 10;
+        const j = i * 6;
+        arr[j] = s.rx; arr[j + 1] = y; arr[j + 2] = s.rz;
+        arr[j + 3] = s.rx - 0.08; arr[j + 4] = y - 0.48; arr[j + 5] = s.rz;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+
+      if (MOTION_ON) {
+        // Subtle idle breathing & staggered blinks
+        parkir.badan.scale.y = 1 + 0.015 * Math.sin(ph);
+        kakek.badan.scale.y = 1 + 0.015 * Math.sin(ph + 1.2);
+        parkir.kepala.rotation.y = 0.08 * Math.sin(ph);
+        kakek.kepala.rotation.y = -0.06 * Math.sin(ph + 0.8);
+        const pBlink = (u > 1.8 && u < 1.94) ? 0.12 : 1.0;
+        const kBlink = (u > 4.2 && u < 4.34) ? 0.12 : 1.0;
+        parkir.eyes.forEach((e) => (e.scale.y = pBlink));
+        kakek.eyes.forEach((e) => (e.scale.y = kBlink));
+
+        // Double lightning flash around u = 3.1s + micro camera shake
+        let flash = 0;
+        if (u > 3.10 && u < 3.22) flash = 1.0 - (u - 3.10) / 0.12;
+        else if (u > 3.28 && u < 3.40) flash = 0.55 * (1.0 - (u - 3.28) / 0.12);
+        moon.intensity = 1.85 + flash * 4.2;
+        scene.background.setHex(flash > 0.25 ? 0x263f78 : 0x0c1633);
+
+        const shake = flash * 0.08;
+        const orbitX = Math.sin(ph) * 0.45;
+        camera.position.set(
+          BASE_CAM_POS.x + orbitX + Math.sin(u * 65) * shake,
+          BASE_CAM_POS.y + Math.cos(u * 52) * shake,
+          BASE_CAM_POS.z
+        );
+      } else {
+        moon.intensity = 1.85;
+        scene.background.setHex(0x0c1633);
+        camera.position.copy(BASE_CAM_POS);
+      }
+      camera.lookAt(BASE_TARGET);
+      renderer.render(scene, camera);
+    }
+
+    window.seekToTime = updateScene;
+    updateScene(0);
+
+    if (MOTION_ON) {
+      const start = performance.now();
+      const tick = (now) => {
+        updateScene((now - start) / 1000);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
