@@ -24,6 +24,11 @@ Gunakan template notebook [`../examples/colab/blender_cycles_render_template.ipy
 - **Re-Render Tanpa Kehilangan GPU Cepat (G4/A100):** Bila lupa mengganti `.blend` sebelum render berjalan, klik **Stop (⏹) pada sel render saja** (*jangan Disconnect runtime!*), hapus PNG lama lewat terminal Colab (`rm -f .../frames/*.png`), pastikan tidak ada file duplikat `file (1).blend`, lalu klik **Run (▶)** hanya pada sel render — GPU dan instalasi Blender tetap aktif.
 - **Auto-Resume Lintas Pergantian GPU (G4 → L4 → T4):** Karena sama-sama NVIDIA GPU (`OPTIX`/`CUDA`) + `OPENIMAGEDENOISE`, warna dan *noise* konsisten antar-GPU. Cukup jalankan ulang notebook agar *auto-resume* melewati frame `> 10 KB` yang sudah selesai.
 
+### 1.2 Struktur Folder Terpusat (`/render/{PROJECT_NAME}/`) & Single-ZIP Auto-Extract
+- **Satu Folder per Proyek:** Simpan seluruh aset render rapi di `MyDrive/render/{PROJECT_NAME}/` (jangan tercecer di root Google Drive).
+- **1 File ZIP Bersih:** Bungkus 1 atau beberapa file `.blend` ke dalam `assets.zip` (kecualikan file bayangan macOS `._*` dan folder `__MACOSX`), lalu biarkan Colab **mengekstrak otomatis ke SSD lokal cepat** (`/content/work/{PROJECT_NAME}/`) untuk I/O lebih ngebut.
+- **Multi-Blend Berurutan (`frame_offset`):** Notebook mendukung render beberapa file `.blend` secara berurutan (mis. scene utama `1..3125` + outro maket episode lama `3126..3263`) ke **satu folder `frames/`** yang sama dengan *auto-resume* dan `runtime.unassign()` otomatis.
+
 ## 2. Pisahkan Frame 3D Mentah dari Teks & Overlay
 - **Jangan membakar teks/subtitle/skor langsung ke Blender.** Render frame 3D mentah yang bersih tanpa teks.
 - Tempelkan elemen berikut pada tahap *compositing* terpisah (**Pillow + FFmpeg**):

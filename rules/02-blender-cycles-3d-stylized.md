@@ -66,3 +66,13 @@
 ## 6. Detail UI HP Flagship & Parodi Aplikasi
 - Ketika cerita menampilkan layar HP, desain perangkat dan antarmuka secara autentik setara *flagship* (*bezel* tipis, *punch-hole*, *status bar* sinyal/baterai/jam, *gesture bar*, serta logo parodi vektor SVG tajam — jangan pakai *mockup* kasar atau emoji).
 - Untuk keterbacaan tajam, render *insert* UI secara deterministik pada `60 fps` (HTML/CSS/SVG + Playwright `seekToTime(t)`), lalu sambungkan dari *shot* 3D *push-in* ke insert UI dan video tujuan menggunakan *xfade* halus (`0.22s`) serta *zoom-in* eksponensial (`logScale`).
+
+## 7. Pelajaran Produksi Episode 3 (Pitfall Blender 5.x, Kontinuitas & Grading Film Look)
+1. **Jebakan `transform_apply(scale=True)` di Blender 5.x:** Wajib tulis eksplisit `bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)` agar *origin* objek tidak ter-reset ke `(0, 0, 0)` (mencegah mata karakter melorot ke bawah mulut saat berkedip `scale.z`).
+2. **Lubang Fisik Nyata (Bukan Stiker Hitam):** Untuk plafon/atap/dinding jebol, gunakan 4 *slab* pembingkai lubang nyata + kaso/*rafter* + serpihan pecah + langit/horizon asli di baliknya.
+3. **Kontinuitas Set Progresif (`show_from` via `hide_render`):** Properti yang baru muncul di tengah cerita (kasur → kipas RGB → laci rahasia) wajib di-*keyframe* `hide_render=True` dari frame 1 sampai *beat* kemunculannya agar tidak bocor di scene awal.
+4. **Properti Berongga 5 Sisi:** Laci/kotak yang terbuka memperlihatkan isi wajib dibangun dari 5 panel tipis (alas + 4 dinding + *handle*), bukan kubus pejal.
+5. **Interpolasi `CONSTANT` untuk Teleportasi Antar-Set:** Saat satu karakter berpindah lokasi jauh antar-cut (`kelas → atap → bunker`), kunci `kp.interpolation = "CONSTANT"` pada `root` agar kurva Bezier tidak menyeret karakter di tengah adegan.
+6. **Re-use Master `.blend` Lintas Episode (Hapus, Jangan Cuma `hide_render`):** Saat memakai ulang maket 3D episode lama untuk *outro/establishing*, **hapus objek karakter lama** (`bpy.data.objects.remove(o, do_unlink=True)`) pada file salinan karena F-curve `hide_render` lama akan memunculkannya kembali di frame berikutnya.
+7. **Film-Look Color Grading (`cinetic` + JakSim Golden Hour):** `AgX - Punchy` (`exposure 0.28–0.32`, `gamma 0.96`), *split-tone* `curve_mapping` (Blue shadow `+0.022`, Red highlight `0.75 → 0.785`), `Key_Sun` miring hangat vs `Class_Fill` sejuk + lampu aksen praktis (`POINT`).
+8. **Pre-Flight Wajib: Contact Sheet Semua Kamera + Raycast Audit `0 Hit`:** Render *contact sheet* berlabel seluruh kamera (`01..N`) dan pastikan `camera_raycast_audit` bernilai `0` halangan `< 1.8–2.0 m` sebelum upload ke Colab.

@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.1] - 2027-01-01
+
+Production learnings from Episode 3: Blender 5.x pitfall fixes, progressive set continuity, film-look grading, pre-flight QA gates, and the centralized single-ZIP Colab Pro workflow.
+
+### Added
+- **Episode 3 Production Rules (`rules/02-blender-cycles-3d-stylized.md` §7):**
+  - Explicit `bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)` rule to prevent Blender 5.x from resetting animated eye/pivot origins to `(0, 0, 0)`.
+  - Physical 4-slab cut-out holes (with rafters, jagged shards, and real sky behind) instead of flat black sticker rectangles.
+  - Progressive set construction continuity (`show_from` using `hide_render` keyframes) so late-story props never leak into early scenes.
+  - Hollow 5-panel drawer/box geometry (bottom + 4 walls + handle) so revealed contents sit naturally inside.
+  - `CONSTANT` interpolation on character `root` keyframes for cross-set teleport cuts (`kelas → atap → bunker`).
+  - Re-using master `.blend` sets across episodes: delete old character hierarchies (`bpy.data.objects.remove`) on the copy instead of relying only on `hide_render` (which old F-curves override).
+  - Film-look color grading preset (`cinetic` + JakSim Golden Hour): `AgX - Punchy`, `exposure 0.28–0.32`, `gamma 0.96`, split-tone `curve_mapping` (cool teal shadows + warm golden highlights), warm diagonal key sun vs cool fill + practical RGB `POINT` accents.
+  - Mandatory pre-flight gate: labeled multi-camera contact sheet (`01..N`) + `0` raycast hits (`< 1.8–2.0 m`).
+- **Centralized Colab Folder & Single-ZIP Workflow (`rules/03-cloud-render-and-compositing.md` §1.2):**
+  - Standard Drive layout `MyDrive/render/{PROJECT_NAME}/` with a single clean `assets.zip` auto-extracted to fast local SSD (`/content/work/{PROJECT_NAME}/`), filtering macOS `._*` and `__MACOSX`.
+  - Sequential multi-blend rendering (`frame_offset`) into one continuous `frames/` folder with `auto-resume` and automatic `runtime.unassign()`.
+
+### Changed
+- Upgraded `examples/colab/blender_cycles_render_template.ipynb` to implement `PROJECT_NAME`, `MyDrive/render/{PROJECT_NAME}/`, `assets.zip` auto-extract, and `BLENDS` multi-blend `frame_offset` while preserving `shell=False` and static JSON config (`/content/render_config.json`).
+
+---
+
 ## [0.2.0] - 2026-12-31
 
 Major upgrade transforming `explainer-video-rules` into a complete, plug-and-play **Core Studio Starter Kit** with flagship Blender 5.x + Google Colab GPU 3D craft, cross-pipeline cinematography/acting rules, CLI scaffolding tools, and a low-spec Three.js r170 browser preview track.
