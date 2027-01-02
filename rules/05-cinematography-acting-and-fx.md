@@ -79,6 +79,8 @@ Saat tokoh tidak sedang berbicara atau bergerak besar, tetap berikan lapisan ger
 | **Staging & Silhouette Clarity** | Pastikan penutup *cutaway* (pintu triplek, dinding) bergeser cukup lebar dan tidak pernah menutupi wajah tokoh utama. Papan label penting (mis. `PANEL SERVER`) wajib di-*parent* langsung pada sisi **depan** penutup agar ikut bergerak dan selalu terbaca. |
 | **Spatial Breathing Room** | Beri jarak lorong meja/furnitur yang lega (tidak saling mepet). Hindari menumpuk terlalu banyak *close-up* (`lens 35–42mm`) yang bikin sesak; gunakan mayoritas **MS / MLS (`lens 22–28mm`)** supaya penonton melihat konteks ruang dan bahasa tubuh penuh. |
 | **Acting Beats vs Generic Idle** | Setiap kalimat narasi aktif (kepanasan, mengipas muka, jalan, menulis, kabur panik) wajib punya **pose & properti spesifik** (mis. keringat + kipas tangan + kipas RGB 4-baling berputar), bukan sekadar goyang sinus di tempat. |
+| **Overlay Safe-Zone & Beat Delay** | Tempatkan *badge* apresiasi pembuka (mis. `"TEMBUS 1,5 JUTA VIEWS!"`) di *safe zone* atas selama *hook* awal (`0.15–2.55s`). Skor melayang (mis. `100`) wajib diletakkan di area dinding kosong (tidak menutupi diagram papan tulis) dan **ditunda** tepat hingga kalimatnya diucapkan. |
+| **Dual Verification Gate (Clay + EEVEE)** | *Playblast* clay mengecek *timing, audio, dan akting*; **Contact Sheet EEVEE berwarna per kamera (`01..N`)** mengecek *cropping* kepala/wajah, urutan kemunculan properti (*prop leak*), tabrakan teks papan tulis, dan arah hadap wajah. |
 
 **Arsip Skill Lokal Terkait (di `SKILLS.md`):**
 - `visual-skills` (dramaturgi Walter Murch, *blocking*, *montage*, *shot/reverse-shot*)

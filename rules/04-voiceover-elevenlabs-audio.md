@@ -21,10 +21,11 @@
 - **Fonetik Khusus Hanya di Prompt TTS:** Bila ada kata daerah atau serapan yang sering salah lafal (misalnya vokal `e` pepet vs `è` taling terbuka seperti *ra-pènak*, **`Ge-dèg`** untuk *Gedeg*, atau **`Sman-sa-ge`** untuk *Smansage*), tulis ejaan fonetik hanya pada prompt TTS, sedangkan teks *subtitle* tetap memakai ejaan bersih (`Rapenak`, `Gedeg`, `Smansage`).
 - Jika jeda masih kurang presisi, rapikan dengan memotong/menyisipkan *silence* lewat FFmpeg alih-alih menghabiskan kredit untuk mengulang berkali-kali.
 
-## 3. Revisi VO pada Video 3D yang Sudah Selesai di-Render
-- **Kunci batas waktu *beat*** mengikuti jumlah frame 3D yang sudah ada.
-- Simpan seluruh stempel waktu riil ke file **`vo_cues.json`** agar *compositor* subtitle membaca waktu eksak tanpa menebak.
-- Jika satu baris VO sedikit melebihi ruang *beat*, gunakan **`atempo` ringan (`1.05–1.10`)** di FFmpeg (perubahan hampir tak terasa dan tidak merusak *pitch*).
+## 3. Revisi VO, Tempo Santai & Subtitle Sinkron Jeda (`subChunks`)
+- **Tempo Alami (`tempo = 1.00`) + Jeda Antar-Kalimat (`+0.40s`):** Hindari mempercepat VO berlebihan; sisipkan jeda napas `+0.40s` otomatis menggunakan FFmpeg `silencedetect` (`noise=-32dB:d=0.22`) tanpa menghabiskan kredit ElevenLabs tambahan.
+- **Subtitle `subChunks` Sinkron Jeda Riil:** Jangan membagi subtitle semata dari bobot jumlah huruf (rawan melaju lebih cepat dari ucapan). Petakan setiap *chunk* 2 baris langsung ke segmen bicara `[start, end]` asli di dalam `vo_paced/*.wav`, lalu simpan ke `vo_cues.json` (`subChunks`).
+- **Konsistensi Terminologi Ruang Antar-Cue:** Jaga agar istilah lokasi tidak melompat-lompat antar kalimat berurutan (mis. *"kolong panggung guru" → "rongga samping kolong panggung" → "dinding panggung"*, bukan mendadak *"papan tulis"*). Bila ada ketidaksesuaian istilah, cukup *regenerate* cue yang bermasalah di `flow_id` yang sama (`eleven_v4`, `generations_count: 1`).
+- **Revisi VO pada Video 3D yang Sudah Selesai di-Render:** Kunci batas waktu *beat* mengikuti jumlah frame 3D yang sudah ada, simpan stempel waktu riil ke **`vo_cues.json`**, dan gunakan **`atempo` ringan (`1.05–1.10`)** hanya bila satu baris sedikit melebihi ruang *beat*.
 
 ## 4. Mixing Audio Broadcast Ready (`-14 LUFS`)
 Gunakan template [`../examples/audio/mix_audio_template.mjs`](../examples/audio/mix_audio_template.mjs):

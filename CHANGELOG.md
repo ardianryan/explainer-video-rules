@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.2] - 2027-01-02
+
+Episode 3 v6 verification learnings: dual Clay + EEVEE verification gate, progressive prop reveal timing, horizontal sleeper camera offset, pause-synced `subChunks`, and spatial VO continuity.
+
+### Added
+- **`rules/02-blender-cycles-3d-stylized.md` (§7.9–11):** Mandatory full-color EEVEE per-camera contact sheet (with overlays), strict `show_from` prop reveal ordering (e.g. duct-tape gap → RGB fan/router → `PANEL SERVER` sign), and horizontal character head-center framing offset rule (`root` tilted `~-86°` shifts head `~1.0 m` left).
+- **`rules/04-voiceover-elevenlabs-audio.md` (§3):** Natural `tempo = 1.00` + `+0.40s` `silencedetect` inter-sentence pauses, real pause-synced `subChunks` mapping, and consistent spatial vocabulary across consecutive VO cues.
+- **`rules/05-cinematography-acting-and-fx.md` (§5):** Added *Overlay Safe-Zone & Beat Delay* and *Dual Verification Gate (Clay + EEVEE)* to the 3D directing table.
+
+---
+
 ## [0.2.1] - 2027-01-01
 
 Production learnings from Episode 3: Blender 5.x pitfall fixes, progressive set continuity, film-look grading, pre-flight QA gates, and the centralized single-ZIP Colab Pro workflow.
