@@ -64,3 +64,24 @@ Saat tokoh tidak sedang berbicara atau bergerak besar, tetap berikan lapisan ger
   - Susun kedalaman 3 lapis: **Foreground** (hujan dekat, tiang, tepi meja) → **Midground** (tokoh + halte/sofa) → **Background** (gedung dengan sebagian jendela menyala hangat, pohon, langit bergradasi).
   - Kontras warna sinematik: **Key/Rim dingin** (biru bulan/malam) vs **Fill/Practical hangat** (kuning lampu halte/jendela/lampu ruang tamu) agar wajah tokoh tetap terbaca jelas.
 - **Kabut Atmosfer (*Fog / Mist*):** Gunakan kabut jarak halus agar latar belakang mundur secara alami dan tidak tampak datar.
+
+---
+
+## 5. Kamus & Standar Directing Animasi 3D (Playblast-First, Blocking & Staging)
+> Aturan wajib lintas episode (disarikan dari *post-mortem* Episode 3) agar tidak membuang kredit GPU cloud untuk kesalahan *blocking*, *framing*, atau kontinuitas yang seharusnya ketahuan di tahap draf.
+
+| Istilah Studio | Arti & Aturan Wajib |
+| --- | --- |
+| **Playblast / Animatic-First Gate** | Sebelum upload ke Google Colab Cycles, **wajib** render *full video* draf lokal **`BLENDER_WORKBENCH`** (*clay* abu-abu `540×960 @ 15fps`) + audio master + subtitle 2 baris + HUD `SHOT \| FRAME \| TIME`. Tonton penuh `0:00` sampai akhir; nol kredit cloud sebelum ACC. |
+| **Hold Keyframe (`CONSTANT`)** | Sebelum *hard cut* atau saat karakter jatuh/tergeletak (mis. jatuh di atap), **kunci *kedua* `location` dan `rotation_euler`** di `fEnd` dengan interpolasi **`CONSTANT`**. Jangan pernah membiarkan kurva Bezier menarik karakter balik tegak/duduk sebelum *cut* berganti! |
+| **Ease-Out Slide-In vs *1-Frame Pop*** | Hindari memunculkan properti besar (kasur, furnitur, kotak) secara mendadak dengan `hide_render`. Gerakkan masuk secara mulus (*Ease-Out Bezier*, `20–32` frame) dari luar *frame* agar terasa berbobot dan fisik. |
+| **180-Degree Rule & 3/4 OTS Two-Shot** | Saat tokoh A memeriksa/menemukan tokoh B, **jangan pernah menaruh tokoh A membelakangi kamera (`180°`)** sehingga menutupi ekspresi kedua tokoh. Gunakan sudut **3/4 serong (`~135°–140°`)** agar wajah takjub A **dan** ekspresi B (mis. molor) terbaca bersamaan dalam satu *frame*. |
+| **Staging & Silhouette Clarity** | Pastikan penutup *cutaway* (pintu triplek, dinding) bergeser cukup lebar dan tidak pernah menutupi wajah tokoh utama. Papan label penting (mis. `PANEL SERVER`) wajib di-*parent* langsung pada sisi **depan** penutup agar ikut bergerak dan selalu terbaca. |
+| **Spatial Breathing Room** | Beri jarak lorong meja/furnitur yang lega (tidak saling mepet). Hindari menumpuk terlalu banyak *close-up* (`lens 35–42mm`) yang bikin sesak; gunakan mayoritas **MS / MLS (`lens 22–28mm`)** supaya penonton melihat konteks ruang dan bahasa tubuh penuh. |
+| **Acting Beats vs Generic Idle** | Setiap kalimat narasi aktif (kepanasan, mengipas muka, jalan, menulis, kabur panik) wajib punya **pose & properti spesifik** (mis. keringat + kipas tangan + kipas RGB 4-baling berputar), bukan sekadar goyang sinus di tempat. |
+
+**Arsip Skill Lokal Terkait (di `SKILLS.md`):**
+- `visual-skills` (dramaturgi Walter Murch, *blocking*, *montage*, *shot/reverse-shot*)
+- `director-skills` (*shotlist*, *visual bible*, *staging*)
+- `pose-library-design` (*action cycles*, perpustakaan ekspresi & pose karakter)
+- **12 Prinsip Animasi Disney** (*Anticipation*, *Staging*, *Follow-Through*, *Slow In & Slow Out*, *Arcs*, *Secondary Action*)
